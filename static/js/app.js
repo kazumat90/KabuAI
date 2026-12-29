@@ -1,5 +1,7 @@
 ﻿const $ = id => document.getElementById(id);
 
+let lastCandidateCount = null;
+
 document.querySelectorAll(".nav-item").forEach(button => {
     button.addEventListener("click", () => {
         document.querySelectorAll(".nav-item").forEach(item => {
@@ -48,7 +50,7 @@ async function updateStatus() {
 
         $("mode").textContent = data.mode;
         $("stock-count").textContent = data.stock_count;
-        $("candidate-count").textContent = data.candidate_count;
+        $("candidate-count").textContent = lastCandidateCount ?? "-";
         $("last-scan").textContent = data.last_scan || "未実行";
 
         $("system-log").textContent =
@@ -462,6 +464,10 @@ async function runMorningScan() {
 
         renderScanStocks(data.stocks);
 
+        lastCandidateCount = null;
+
+        $("candidate-count").textContent = "-";
+
         const lines = Object.entries(
             data.ranking_counts
         ).map(([name, count]) => {
@@ -737,4 +743,458 @@ document.querySelector('[data-page="analysis"]')
 
 $("analysis-passed-only")
     .addEventListener("change", renderAnalysis);
+
+
+
+/* Candidate Selection */
+
+let candidateRequestId = 0;
+
+
+function candidateElement(tag, text, className) {
+
+    const element = document.createElement(tag);
+
+    if (text !== null && text !== undefined) {
+        element.textContent = text;
+    }
+
+    if (className) {
+        element.className = className;
+    }
+
+    return element;
+}
+
+
+function candidateNumber(value, digits = 2) {
+
+    if (value === null || value === undefined) {
+        return "-";
+    }
+
+    const number = Number(value);
+
+    return Number.isFinite(number)
+        ? number.toLocaleString("ja-JP", {
+            maximumFractionDigits: digits
+        })
+        : "-";
+}
+
+
+function candidateMetric(parent, label, value) {
+
+    const item = candidateElement(
+        "div", null, "candidate-metric"
+    );
+
+    item.appendChild(
+        candidateElement("small", label)
+    );
+
+    item.appendChild(
+        candidateElement("strong", value)
+    );
+
+    parent.appendChild(item);
+}
+
+
+function candidateDetails(title, data) {
+
+    const section = candidateElement(
+        "div", null, "candidate-detail-section"
+    );
+
+    section.appendChild(
+        candidateElement("h4", title)
+    );
+
+    const grid = candidateElement(
+        "div", null, "candidate-metrics"
+    );
+
+    const fields = [
+        ["終値", "close"],
+        ["短期SMA", "sma_short"],
+        ["中期SMA", "sma_medium"],
+        ["長期SMA", "sma_long"],
+        ["RSI", "rsi"],
+        ["MACD", "macd"],
+        ["MACD Signal", "macd_signal"],
+        ["MACD Histogram", "macd_histogram"],
+        ["ATR", "atr"],
+        ["ATR率 (%)", "atr_rate"],
+        ["出来高倍率", "volume_ratio"],
+        ["BB位置", "bb_position"],
+        ["直近騰落率 (%)", "return_1"],
+        ["5本騰落率 (%)", "return_5"],
+        ["分析本数", "candle_count"]
+    ];
+
+    fields.forEach(([label, key]) => {
+
+        candidateMetric(
+            grid,
+            label,
+            candidateNumber(data[key], 4)
+        );
+
+    });
+
+    const trend = data.bullish_alignment
+        ? "上昇配列"
+        : data.bearish_alignment
+            ? "下降配列"
+            : "混合配列";
+
+    candidateMetric(grid, "移動平均線", trend);
+
+    section.appendChild(grid);
+
+    section.appendChild(
+        candidateElement(
+            "small",
+            "最新足: " + (data.candle_time || "-")
+        )
+    );
+
+    return section;
+}
+
+
+function createCandidateCard(stock) {
+
+    const card = candidateElement(
+        "article", null, "candidate-card"
+    );
+
+    const header = candidateElement(
+        "div", null, "candidate-header"
+    );
+
+    header.appendChild(
+        candidateElement(
+            "div",
+            "#" + stock.rank,
+            "candidate-rank"
+        )
+    );
+
+    const identity = candidateElement(
+        "div", null, "candidate-identity"
+    );
+
+    identity.appendChild(
+        candidateElement("h3", stock.name)
+    );
+
+    identity.appendChild(
+        candidateElement("small", stock.symbol)
+    );
+
+    header.appendChild(identity);
+
+    header.appendChild(
+        candidateElement(
+            "div",
+            Number(stock.total_score).toFixed(2),
+            "candidate-total-score"
+        )
+    );
+
+    card.appendChild(header);
+
+    const bar = candidateElement(
+        "div", null, "candidate-score-bar"
+    );
+
+    const segments = [
+        [stock.ranking_score * 0.30, "ranking"],
+        [stock.daily_score * 0.30, "daily"],
+        [stock.intraday_score * 0.40, "intraday"]
+    ];
+
+    segments.forEach(([score, kind]) => {
+
+        const segment = candidateElement(
+            "div", null, "segment-" + kind
+        );
+
+        segment.style.width =
+            Math.max(0, Math.min(100, score)) + "%";
+
+        bar.appendChild(segment);
+
+    });
+
+    card.appendChild(bar);
+
+    const metrics = candidateElement(
+        "div", null, "candidate-metrics"
+    );
+
+    candidateMetric(
+        metrics,
+        "株価",
+        candidateNumber(stock.current_price) + " 円"
+    );
+
+    candidateMetric(
+        metrics,
+        "最低購入金額",
+        candidateNumber(stock.minimum_cost) + " 円"
+    );
+
+    candidateMetric(
+        metrics,
+        "ランキング",
+        candidateNumber(stock.ranking_score) + " / 100"
+    );
+
+    candidateMetric(
+        metrics,
+        "日足",
+        candidateNumber(stock.daily_score) + " / 100"
+    );
+
+    candidateMetric(
+        metrics,
+        "5分足",
+        candidateNumber(stock.intraday_score) + " / 100"
+    );
+
+    card.appendChild(metrics);
+
+    card.appendChild(
+        candidateElement(
+            "small",
+            "株価時刻: " + (stock.price_time || "-"),
+            "candidate-time"
+        )
+    );
+
+    const details = candidateElement(
+        "details", null, "candidate-details"
+    );
+
+    details.appendChild(
+        candidateElement(
+            "summary",
+            "テクニカル分析の詳細"
+        )
+    );
+
+    details.appendChild(
+        candidateDetails("日足分析", stock.daily)
+    );
+
+    details.appendChild(
+        candidateDetails("5分足分析", stock.intraday)
+    );
+
+    card.appendChild(details);
+
+    return card;
+}
+
+
+function renderCandidates(data) {
+
+    const list = $("candidate-list");
+
+    list.replaceChildren();
+
+    const stocks = data.candidates || [];
+
+    $("candidate-scored").textContent =
+        data.scored_count;
+
+    $("candidate-total").textContent =
+        stocks.length;
+
+    $("candidate-best").textContent =
+        stocks.length
+            ? Number(stocks[0].total_score).toFixed(2)
+            : "-";
+
+    $("candidate-average").textContent =
+        stocks.length
+            ? (
+                stocks.reduce(
+                    (sum, stock) => sum + stock.total_score,
+                    0
+                ) / stocks.length
+              ).toFixed(2)
+            : "-";
+
+    if (!stocks.length) {
+
+        list.appendChild(
+            candidateElement(
+                "p",
+                "条件を満たす購入候補がありません",
+                "empty"
+            )
+        );
+
+    } else {
+
+        stocks.forEach(stock => {
+
+            list.appendChild(
+                createCandidateCard(stock)
+            );
+
+        });
+
+    }
+
+    const tbody = $("candidate-excluded");
+
+    tbody.replaceChildren();
+
+    const excluded = data.excluded || [];
+
+    if (!excluded.length) {
+
+        const tr = document.createElement("tr");
+
+        const td = candidateElement(
+            "td", "除外銘柄なし", "empty"
+        );
+
+        td.colSpan = 3;
+
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+
+    } else {
+
+        excluded.forEach(stock => {
+
+            const tr = document.createElement("tr");
+
+            addRankingCell(tr, stock.symbol);
+            addRankingCell(tr, stock.name);
+
+            addRankingCell(
+                tr,
+                (stock.reasons || []).join(" / ")
+            );
+
+            tbody.appendChild(tr);
+
+        });
+
+    }
+
+}
+
+
+async function loadCandidates() {
+
+    const requestId = ++candidateRequestId;
+
+    const result = $("candidate-result");
+    const button = $("candidate-button");
+
+    const params = new URLSearchParams({
+        budget: $("candidate-budget").value,
+        min_score: $("candidate-score").value,
+        limit: $("candidate-limit").value
+    });
+
+    button.disabled = true;
+
+    result.className = "connect-result loading";
+    result.textContent = "購入候補を評価しています...";
+
+    try {
+
+        const response = await fetch(
+            "/api/candidates?" + params.toString(),
+            {cache: "no-store"}
+        );
+
+        const data = await response.json();
+
+        if (requestId !== candidateRequestId) {
+            return;
+        }
+
+        if (!response.ok || !data.success) {
+
+            throw new Error(
+                data.message || "候補取得失敗"
+            );
+
+        }
+
+        renderCandidates(data);
+
+        lastCandidateCount = data.candidate_count;
+
+        $("candidate-count").textContent =
+            lastCandidateCount;
+
+        result.className = "connect-result success";
+
+        result.textContent =
+            "Scan ID: " + (data.scan_id ?? "-") +
+            " / 評価済み: " + data.scored_count +
+            " / 購入候補: " + data.candidate_count +
+            " / 保存データ評価";
+
+    } catch (error) {
+
+        if (requestId !== candidateRequestId) {
+            return;
+        }
+
+        renderCandidates({
+            scored_count: 0,
+            candidates: [],
+            excluded: []
+        });
+
+        result.className = "connect-result error";
+        result.textContent = error.message;
+
+        lastCandidateCount = null;
+        $("candidate-count").textContent = "-";
+
+        $("candidate-list").textContent =
+            "購入候補を取得できませんでした";
+
+    } finally {
+
+        if (requestId === candidateRequestId) {
+            button.disabled = false;
+        }
+
+    }
+
+}
+
+
+$("candidate-button")
+    .addEventListener("click", loadCandidates);
+
+document.querySelector('[data-page="candidates"]')
+    .addEventListener("click", loadCandidates);
+
+[
+    "candidate-budget",
+    "candidate-score",
+    "candidate-limit"
+].forEach(id => {
+
+    $(id).addEventListener(
+        "change", loadCandidates
+    );
+
+});
+
 

@@ -351,7 +351,125 @@
     </section>
 
     <section id="candidates" class="page">
-        <div class="card"><h3>購入候補</h3><p>未実装</p></div>
+        <div class="card">
+
+    <h3>購入候補選定</h3>
+
+    <div class="analysis-controls">
+
+        <label>
+            購入上限金額（円）
+            <input id="candidate-budget"
+                   type="number"
+                   min="1"
+                   value="500000">
+        </label>
+
+        <label>
+            最低総合スコア
+            <input id="candidate-score"
+                   type="number"
+                   min="0"
+                   max="100"
+                   value="55">
+        </label>
+
+        <label>
+            最大候補銘柄数
+            <input id="candidate-limit"
+                   type="number"
+                   min="1"
+                   max="10"
+                   value="10">
+        </label>
+
+    </div>
+
+    <button id="candidate-button"
+            class="primary-button">
+        購入候補を表示
+    </button>
+
+    <p id="candidate-result"
+       class="connect-result">
+        未取得
+    </p>
+
+    <small>
+        保存データによる評価（HISTORICAL_REVIEW）。
+        実注文は行いません。
+    </small>
+
+</div>
+
+<div class="candidate-stats">
+
+    <div class="card">
+        <h3>評価済み銘柄</h3>
+        <div id="candidate-scored"
+             class="value">0</div>
+    </div>
+
+    <div class="card">
+        <h3>購入候補</h3>
+        <div id="candidate-total"
+             class="value success">0</div>
+    </div>
+
+    <div class="card">
+        <h3>最高スコア</h3>
+        <div id="candidate-best"
+             class="value accent">-</div>
+    </div>
+
+    <div class="card">
+        <h3>平均スコア</h3>
+        <div id="candidate-average"
+             class="value">-</div>
+    </div>
+
+</div>
+
+<div class="card">
+
+    <h3>購入候補ランキング</h3>
+
+    <div class="candidate-legend">
+        <span class="legend-ranking">ランキング</span>
+        <span class="legend-daily">日足</span>
+        <span class="legend-intraday">5分足</span>
+    </div>
+
+    <div id="candidate-list">
+        <p>データ未取得</p>
+    </div>
+
+</div>
+
+<div class="card">
+
+    <h3>除外銘柄</h3>
+
+    <div class="analysis-table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>コード</th>
+                    <th>銘柄名</th>
+                    <th>除外理由</th>
+                </tr>
+            </thead>
+            <tbody id="candidate-excluded">
+                <tr>
+                    <td colspan="3" class="empty">
+                        データ未取得
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+</div>
     </section>
 
     <section id="logs" class="page">
@@ -425,6 +543,7 @@
 <script src="{{ url_for('static', filename='js/app.js') }}"></script>
 </body>
 </html>
+
 
 
 

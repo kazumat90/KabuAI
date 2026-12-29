@@ -489,3 +489,184 @@ th {
 
 }
 
+
+
+/* Candidate Selection */
+
+.candidate-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin: 16px 0;
+}
+
+.candidate-card {
+    background: #172337;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    padding: 20px;
+    margin-top: 16px;
+}
+
+.candidate-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.candidate-rank {
+    font-size: 22px;
+    font-weight: 700;
+    color: #94a3b8;
+    min-width: 40px;
+}
+
+.candidate-identity {
+    flex: 1;
+    min-width: 0;
+}
+
+.candidate-identity h3 {
+    margin: 0 0 4px;
+    overflow-wrap: anywhere;
+}
+
+.candidate-identity small,
+.candidate-time {
+    color: #94a3b8;
+}
+
+.candidate-total-score {
+    font-size: 32px;
+    font-weight: 700;
+    color: #4ade80;
+}
+
+.candidate-score-bar {
+    display: flex;
+    height: 9px;
+    border-radius: 5px;
+    overflow: hidden;
+    background: #334155;
+    margin: 18px 0;
+}
+
+.segment-ranking {
+    background: #64748b;
+}
+
+.segment-daily {
+    background: #8b5cf6;
+}
+
+.segment-intraday {
+    background: #16a34a;
+}
+
+.candidate-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    font-size: 12px;
+}
+
+.candidate-legend span::before {
+    content: "";
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin-right: 6px;
+    border-radius: 2px;
+}
+
+.legend-ranking::before {
+    background: #64748b;
+}
+
+.legend-daily::before {
+    background: #8b5cf6;
+}
+
+.legend-intraday::before {
+    background: #16a34a;
+}
+
+.candidate-metrics {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fit, minmax(130px, 1fr)
+    );
+    gap: 12px;
+    margin: 16px 0;
+}
+
+.candidate-metric {
+    background: #0f172a;
+    border-radius: 6px;
+    padding: 12px;
+}
+
+.candidate-metric small {
+    display: block;
+    font-size: 11px;
+    color: #94a3b8;
+    margin-bottom: 6px;
+}
+
+.candidate-metric strong {
+    font-size: 15px;
+    overflow-wrap: anywhere;
+}
+
+.candidate-details {
+    border-top: 1px solid #334155;
+    margin-top: 16px;
+    padding-top: 14px;
+}
+
+.candidate-details summary {
+    cursor: pointer;
+    color: #38bdf8;
+    font-size: 13px;
+}
+
+.candidate-detail-section {
+    margin-top: 16px;
+}
+
+.candidate-detail-section h4 {
+    margin-bottom: 8px;
+}
+
+#candidate-excluded td:last-child {
+    white-space: normal;
+}
+
+#candidates .analysis-table-wrap table {
+    min-width: 600px;
+}
+
+@media (max-width: 900px) {
+
+    .candidate-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+}
+
+@media (max-width: 500px) {
+
+    .candidate-card {
+        padding: 12px;
+    }
+
+    .candidate-total-score {
+        font-size: 24px;
+    }
+
+    .candidate-metrics {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+}
+
