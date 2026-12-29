@@ -63,10 +63,42 @@
             <h3>Morning Scanner</h3>
             <p>ランキング取得・銘柄分析</p>
             <p>最終実行：<span id="last-scan">未実行</span></p>
-            <button class="primary-button" disabled>
+            <button class="primary-button" id="scan-button">
                 スキャン開始
             </button>
-            <small>スキャン機能は未実装です</small>
+            <div id="scan-result" class="connect-result">
+    スキャン未実行
+</div>
+
+<div id="scan-summary" class="console" hidden></div>
+        </div>
+
+        <div class="card">
+            <h3>一次抽出銘柄</h3>
+            <p>複数ランキングへの登場回数で集計</p>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>順位</th>
+                            <th>銘柄コード</th>
+                            <th>銘柄名</th>
+                            <th>市場</th>
+                            <th>現在値</th>
+                            <th>登場回数</th>
+                            <th>ランキング詳細</th>
+                        </tr>
+                    </thead>
+                    <tbody id="scan-body">
+                        <tr>
+                            <td colspan="7" class="empty">
+                                スキャン未実行
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
         </div>
 
         <div class="card">
@@ -271,6 +303,7 @@
 <script src="{{ url_for('static', filename='js/app.js') }}"></script>
 </body>
 </html>
+
 
 
 

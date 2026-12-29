@@ -355,3 +355,162 @@ async function loadRanking() {
 
 $("ranking-button").addEventListener("click", loadRanking);
 
+
+/* Morning Scanner */
+
+function showScanEmpty(message) {
+
+    const tbody = $("scan-body");
+    tbody.replaceChildren();
+
+    const tr = document.createElement("tr");
+    const td = document.createElement("td");
+
+    td.colSpan = 7;
+    td.className = "empty";
+    td.textContent = message;
+
+    tr.appendChild(td);
+    tbody.appendChild(tr);
+}
+
+
+function renderScanStocks(stocks) {
+
+    const tbody = $("scan-body");
+    tbody.replaceChildren();
+
+    if (!stocks.length) {
+        showScanEmpty("対象銘柄がありません");
+        return;
+    }
+
+    stocks.forEach((stock, index) => {
+
+        const tr = document.createElement("tr");
+
+        addRankingCell(tr, index + 1);
+        addRankingCell(tr, stock.symbol);
+        addRankingCell(tr, stock.name);
+        addRankingCell(tr, stock.exchange);
+
+        addRankingCell(
+            tr,
+            formatNumber(stock.current_price)
+        );
+
+        addRankingCell(
+            tr,
+            stock.appearance_count + " / 6",
+            "accent"
+        );
+
+        const details = Object.entries(
+            stock.rankings || {}
+        ).map(([name, rank]) => {
+            return name + ": " + (rank ?? "-") + "位";
+        }).join(" / ");
+
+        addRankingCell(tr, details);
+
+        tbody.appendChild(tr);
+    });
+}
+
+
+async function runMorningScan() {
+
+    const button = $("scan-button");
+    const result = $("scan-result");
+    const summary = $("scan-summary");
+    const rankingButton = $("ranking-button");
+    const connectButton = $("connect-button");
+
+    if (button.disabled) return;
+
+    const rankingWasDisabled = rankingButton.disabled;
+    const connectWasDisabled = connectButton.disabled;
+
+    button.disabled = true;
+    rankingButton.disabled = true;
+    connectButton.disabled = true;
+
+    button.textContent = "スキャン実行中...";
+
+    result.className = "connect-result loading";
+    result.textContent = "6種類のランキングを取得しています";
+
+    summary.hidden = true;
+    summary.textContent = "";
+
+    showScanEmpty("スキャン実行中...");
+
+    try {
+
+        const response = await fetch("/api/scan", {
+            method: "POST",
+            cache: "no-store"
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(
+                data.message || "スキャン失敗"
+            );
+        }
+
+        renderScanStocks(data.stocks);
+
+        const lines = Object.entries(
+            data.ranking_counts
+        ).map(([name, count]) => {
+            return name + ": " + count + "件";
+        });
+
+        const total = Object.values(
+            data.ranking_counts
+        ).reduce((sum, count) => sum + count, 0);
+
+        lines.push("-------------------------");
+        lines.push("延べ取得件数: " + total + "件");
+        lines.push(
+            "重複除外後: " + data.stock_count + "銘柄"
+        );
+        lines.push("Scan ID: " + data.scan_id);
+        lines.push("SQLite: 保存完了");
+
+        summary.textContent = lines.join("\n");
+        summary.hidden = false;
+
+        result.className = "connect-result success";
+
+        result.textContent = data.stock_count > 0
+            ? "スキャン完了: " + data.stock_count + "銘柄"
+            : "スキャン完了: 対象銘柄0件";
+
+    } catch (error) {
+
+        result.className = "connect-result error";
+        result.textContent = error.message;
+
+        showScanEmpty("スキャン失敗");
+
+    } finally {
+
+        button.disabled = false;
+        rankingButton.disabled = rankingWasDisabled;
+        connectButton.disabled = connectWasDisabled;
+
+        button.textContent = "スキャン開始";
+
+        updateStatus();
+    }
+}
+
+
+$("scan-button").addEventListener(
+    "click",
+    runMorningScan
+);
+

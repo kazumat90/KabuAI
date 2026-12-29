@@ -398,3 +398,22 @@ th {
     }
 }
 
+
+/* Morning Scanner */
+
+#scan-summary {
+    margin-top: 16px;
+    line-height: 1.8;
+}
+
+#scan-body tr:hover {
+    background: #263449;
+}
+
+#scan-body td:last-child {
+    white-space: normal;
+    min-width: 280px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
