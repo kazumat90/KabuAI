@@ -126,3 +126,65 @@ if __name__ == "__main__":
 
     init_stock_db()
     print("Stock database initialized")
+
+
+def get_analyzed_stocks(scan_id):
+
+    with connect_db() as conn:
+
+        rows = conn.execute("""
+            SELECT
+                s.id,
+                s.scan_id,
+                s.symbol,
+                s.exchange,
+                m.symbol_name,
+                m.exchange_name,
+                m.trading_unit,
+                s.current_price,
+                s.previous_close,
+                s.opening_price,
+                s.high_price,
+                s.low_price,
+                s.trading_volume,
+                s.trading_value,
+                s.vwap,
+                s.ranking_score,
+                s.security_type,
+                s.price_time,
+                s.fetched_at,
+                s.metrics_json
+            FROM stock_snapshots AS s
+
+            JOIN stock_master AS m
+              ON s.symbol = m.symbol
+             AND s.exchange = m.exchange
+
+            WHERE s.scan_id = ?
+              AND s.id IN (
+                  SELECT MAX(id)
+                  FROM stock_snapshots
+                  WHERE scan_id = ?
+                  GROUP BY symbol, exchange
+              )
+
+            ORDER BY
+                s.ranking_score DESC,
+                s.symbol
+
+        """, (scan_id, scan_id)).fetchall()
+
+    results = []
+
+    for row in rows:
+
+        stock = dict(row)
+
+        stock["metrics"] = json.loads(
+            stock.pop("metrics_json")
+        )
+
+        results.append(stock)
+
+    return results
+

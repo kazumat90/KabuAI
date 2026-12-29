@@ -184,12 +184,111 @@ def latest_scan():
     })
 
 
+
+from math import isfinite
+from stock_database import (
+    init_stock_db,
+    get_analyzed_stocks
+)
+from stock_filter import filter_stocks
+
+init_stock_db()
+
+
+@app.get("/api/analysis")
+def analysis():
+
+    if request.host != "127.0.0.1:8000":
+        return jsonify({
+            "success": False,
+            "message": "Invalid host"
+        }), 403
+
+    try:
+
+        budget = float(
+            request.args.get("budget", "500000")
+        )
+
+        min_price = float(
+            request.args.get("min_price", "100")
+        )
+
+        max_spread = float(
+            request.args.get("max_spread", "0.5")
+        )
+
+        if not all(
+            isfinite(v)
+            for v in (budget, min_price, max_spread)
+        ):
+            raise ValueError()
+
+        if not 0 < budget <= 100000000:
+            raise ValueError()
+
+        if not 0 <= min_price <= 10000000:
+            raise ValueError()
+
+        if not 0 <= max_spread <= 100:
+            raise ValueError()
+
+    except ValueError:
+
+        return jsonify({
+            "success": False,
+            "message": "フィルター設定が不正です"
+        }), 400
+
+    require_vwap = (
+        request.args.get("require_vwap", "true")
+        == "true"
+    )
+
+    exclude_etf = (
+        request.args.get("exclude_etf", "true")
+        == "true"
+    )
+
+    scan = get_latest_scan()
+
+    stocks = []
+
+    if scan and scan["status"] == "SUCCESS":
+
+        stocks = get_analyzed_stocks(scan["id"])
+
+    results = filter_stocks(
+        stocks,
+        budget=budget,
+        min_price=min_price,
+        max_spread=max_spread,
+        require_vwap=require_vwap,
+        exclude_etf=exclude_etf
+    )
+
+    passed = sum(
+        stock["passed"]
+        for stock in results
+    )
+
+    return jsonify({
+        "success": True,
+        "scan_id": scan["id"] if scan else None,
+        "total": len(results),
+        "passed": passed,
+        "excluded": len(results) - passed,
+        "stocks": results
+    })
+
+
 if __name__ == "__main__":
     app.run(
         host="127.0.0.1",
         port=8000,
         debug=False
     )
+
 
 
 

@@ -417,3 +417,75 @@ th {
     font-size: 12px;
 }
 
+
+
+/* Stock Analysis */
+
+.analysis-controls {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fit, minmax(180px, 1fr)
+    );
+    gap: 16px;
+    margin: 20px 0;
+}
+
+.analysis-controls label {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 13px;
+}
+
+.analysis-controls input[type="number"] {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px;
+    color: #e2e8f0;
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 6px;
+}
+
+.analysis-controls .analysis-check {
+    flex-direction: row;
+    align-items: center;
+}
+
+.analysis-controls input[type="checkbox"] {
+    accent-color: #38bdf8;
+}
+
+.analysis-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin: 16px 0;
+}
+
+.analysis-table-wrap {
+    overflow-x: auto;
+}
+
+.analysis-table-wrap table {
+    min-width: 1500px;
+}
+
+#analysis-body tr:hover {
+    background: #263449;
+}
+
+#analysis-body td:last-child {
+    white-space: normal;
+    min-width: 180px;
+    font-size: 12px;
+}
+
+@media (max-width: 700px) {
+
+    .analysis-stats {
+        grid-template-columns: 1fr;
+    }
+
+}
+

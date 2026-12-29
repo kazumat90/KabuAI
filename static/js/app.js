@@ -514,3 +514,227 @@ $("scan-button").addEventListener(
     runMorningScan
 );
 
+
+
+/* Stock Analysis */
+
+let analysisRows = [];
+let analysisRequestId = 0;
+
+function analysisPercent(value) {
+
+    if (value === null || value === undefined) {
+        return "-";
+    }
+
+    return Number(value).toFixed(2) + "%";
+}
+
+function renderAnalysis() {
+
+    const tbody = $("analysis-body");
+
+    tbody.replaceChildren();
+
+    const passedOnly =
+        $("analysis-passed-only").checked;
+
+    const rows = analysisRows
+        .map((stock, index) => ({
+            ...stock,
+            rank: index + 1
+        }))
+        .filter(stock =>
+            !passedOnly || stock.passed
+        );
+
+    if (!rows.length) {
+
+        const tr = document.createElement("tr");
+        const td = document.createElement("td");
+
+        td.colSpan = 13;
+        td.className = "empty";
+        td.textContent = "対象銘柄がありません";
+
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+
+        return;
+    }
+
+    rows.forEach(stock => {
+
+        const tr = document.createElement("tr");
+        const m = stock.metrics;
+
+        addRankingCell(tr, stock.rank);
+        addRankingCell(tr, stock.symbol);
+        addRankingCell(tr, stock.symbol_name);
+
+        addRankingCell(
+            tr,
+            formatNumber(stock.current_price)
+        );
+
+        addRankingCell(
+            tr,
+            Number(stock.ranking_score).toFixed(2),
+            "accent"
+        );
+
+        addRankingCell(
+            tr,
+            formatNumber(m.minimum_cost)
+        );
+
+        addRankingCell(
+            tr,
+            analysisPercent(m.previous_close_rate),
+            changeColor(m.previous_close_rate)
+        );
+
+        addRankingCell(
+            tr,
+            analysisPercent(m.vwap_rate),
+            changeColor(m.vwap_rate)
+        );
+
+        addRankingCell(
+            tr,
+            analysisPercent(m.spread_rate)
+        );
+
+        addRankingCell(
+            tr,
+            analysisPercent(m.range_rate)
+        );
+
+        addRankingCell(
+            tr,
+            stock.price_time || "-"
+        );
+
+        addRankingCell(
+            tr,
+            stock.passed ? "適合" : "除外",
+            stock.passed ? "positive" : "negative"
+        );
+
+        addRankingCell(
+            tr,
+            stock.reasons.join(" / ") || "-"
+        );
+
+        tbody.appendChild(tr);
+
+    });
+
+}
+
+async function loadAnalysis() {
+
+    const requestId = ++analysisRequestId;
+
+    const result = $("analysis-result");
+
+    const params = new URLSearchParams({
+
+        budget: $("analysis-budget").value,
+
+        min_price: $("analysis-min-price").value,
+
+        max_spread: $("analysis-spread").value,
+
+        require_vwap: String(
+            $("analysis-vwap").checked
+        ),
+
+        exclude_etf: String(
+            $("analysis-etf").checked
+        )
+
+    });
+
+    result.textContent = "分析中...";
+    result.className = "connect-result loading";
+
+    try {
+
+        const response = await fetch(
+            "/api/analysis?" + params.toString(),
+            {cache: "no-store"}
+        );
+
+        const data = await response.json();
+
+        if (requestId !== analysisRequestId) {
+            return;
+        }
+
+        if (!response.ok || !data.success) {
+
+            throw new Error(
+                data.message || "分析失敗"
+            );
+        }
+
+        analysisRows = data.stocks;
+
+        $("analysis-total").textContent = data.total;
+        $("analysis-passed").textContent = data.passed;
+        $("analysis-excluded").textContent = data.excluded;
+
+        result.className = "connect-result success";
+
+        result.textContent =
+            "Scan ID: " + (data.scan_id ?? "-") +
+            " / 分析済み: " + data.total +
+            " / 適合: " + data.passed;
+
+        renderAnalysis();
+
+    } catch (error) {
+
+        if (requestId !== analysisRequestId) {
+            return;
+        }
+
+        analysisRows = [];
+
+        $("analysis-total").textContent = "-";
+        $("analysis-passed").textContent = "-";
+        $("analysis-excluded").textContent = "-";
+
+        renderAnalysis();
+
+        result.className = "connect-result error";
+        result.textContent = error.message;
+
+    }
+
+}
+
+$("analysis-button")
+    .addEventListener("click", loadAnalysis);
+
+document.querySelector('[data-page="analysis"]')
+    .addEventListener("click", loadAnalysis);
+
+[
+    "analysis-budget",
+    "analysis-min-price",
+    "analysis-spread",
+    "analysis-vwap",
+    "analysis-etf"
+].forEach(id => {
+
+    $(id).addEventListener(
+        "change", loadAnalysis
+    );
+
+});
+
+$("analysis-passed-only")
+    .addEventListener("change", renderAnalysis);
+

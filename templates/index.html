@@ -225,7 +225,129 @@
     </section>
 
     <section id="analysis" class="page">
-        <div class="card"><h3>銘柄分析</h3><p>未実装</p></div>
+        <div class="card">
+    <h3>二次スクリーニング</h3>
+
+    <div class="analysis-controls">
+
+        <label>
+            購入上限金額（円）
+            <input id="analysis-budget"
+                   type="number"
+                   min="1"
+                   value="500000">
+        </label>
+
+        <label>
+            最低株価（円）
+            <input id="analysis-min-price"
+                   type="number"
+                   min="0"
+                   value="100">
+        </label>
+
+        <label>
+            最大スプレッド率（%）
+            <input id="analysis-spread"
+                   type="number"
+                   min="0"
+                   step="0.1"
+                   value="0.5">
+        </label>
+
+        <label class="analysis-check">
+            <input id="analysis-vwap"
+                   type="checkbox" checked>
+            VWAPより上
+        </label>
+
+        <label class="analysis-check">
+            <input id="analysis-etf"
+                   type="checkbox" checked>
+            ETF等を除外
+        </label>
+
+        <label class="analysis-check">
+            <input id="analysis-passed-only"
+                   type="checkbox">
+            適合銘柄のみ表示
+        </label>
+
+    </div>
+
+    <button id="analysis-button"
+            class="primary-button">
+        分析結果を表示
+    </button>
+
+    <p id="analysis-result"
+       class="connect-result">
+        未取得
+    </p>
+
+    <small>
+        保存済みデータによる評価です。
+        リアルタイムの購入推奨ではありません。
+    </small>
+</div>
+
+<div class="analysis-stats">
+
+    <div class="card">
+        <h3>分析済み</h3>
+        <div id="analysis-total"
+             class="value">0</div>
+    </div>
+
+    <div class="card">
+        <h3>条件適合</h3>
+        <div id="analysis-passed"
+             class="value success">0</div>
+    </div>
+
+    <div class="card">
+        <h3>除外</h3>
+        <div id="analysis-excluded"
+             class="value warning">0</div>
+    </div>
+
+</div>
+
+<div class="card">
+
+    <h3>銘柄分析結果</h3>
+
+    <div class="analysis-table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>順位</th>
+                    <th>コード</th>
+                    <th>銘柄名</th>
+                    <th>株価</th>
+                    <th>スコア</th>
+                    <th>購入金額</th>
+                    <th>前日比</th>
+                    <th>VWAP比</th>
+                    <th>スプレッド率</th>
+                    <th>値幅率</th>
+                    <th>株価時刻</th>
+                    <th>判定</th>
+                    <th>除外理由</th>
+                </tr>
+            </thead>
+            <tbody id="analysis-body">
+                <tr>
+                    <td colspan="13"
+                        class="empty">
+                        データ未取得
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+</div>
     </section>
 
     <section id="candidates" class="page">
@@ -303,6 +425,7 @@
 <script src="{{ url_for('static', filename='js/app.js') }}"></script>
 </body>
 </html>
+
 
 
 
