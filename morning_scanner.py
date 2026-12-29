@@ -1,4 +1,6 @@
-﻿import threading
+﻿from pipeline_lock import exclusive_operation
+
+import threading
 import time
 
 from kabu_api import kabu_api, KabuAPIError
@@ -27,6 +29,7 @@ class MorningScanner:
 
         self._lock = threading.Lock()
 
+    @exclusive_operation
     def run(self, exchange="T"):
 
         if not self._lock.acquire(blocking=False):
@@ -154,3 +157,4 @@ class MorningScanner:
 
 
 morning_scanner = MorningScanner()
+

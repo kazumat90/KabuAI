@@ -1,4 +1,6 @@
-﻿import math
+﻿from pipeline_lock import exclusive_operation
+
+import math
 
 import pandas as pd
 
@@ -19,11 +21,13 @@ from technical_scorer import (
 )
 
 
+@exclusive_operation
 def select_candidates(
     limit=10,
     min_score=55,
     budget=500000,
-    fetched_since=None
+    fetched_since=None,
+    history_batch=None
 ):
 
     if not isinstance(limit, int) or not 1 <= limit <= 10:
@@ -72,7 +76,23 @@ def select_candidates(
 
         try:
 
-            if fetched_since is None:
+            if history_batch is not None:
+
+                from history_validation import validate_history
+
+                frames = history_batch["frames"].get(symbol)
+
+                if frames is None:
+                    raise TechnicalError("Missing batch symbol")
+
+                daily_df, intraday_df = validate_history(
+                    frames["1d"],
+                    frames["5m"],
+                    stock["price_time"],
+                    stock["fetched_at"]
+                )
+
+            elif fetched_since is None:
 
                 daily_df = load_candles(symbol, "1d")
                 intraday_df = load_candles(symbol, "5m")
@@ -248,4 +268,6 @@ if __name__ == "__main__":
             row["name"],
             " / ".join(row["reasons"])
         )
+
+
 

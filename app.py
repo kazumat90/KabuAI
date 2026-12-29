@@ -165,6 +165,9 @@ def run_scan():
             "message": str(e)
         }), 502
 
+    except PipelineBusyError:
+        raise
+
     except Exception:
 
         app.logger.exception("Scanner failed")
@@ -325,12 +328,27 @@ def candidates():
         }), 400
 
 
+
+from pipeline_lock import PipelineBusyError
+
+
+@app.errorhandler(PipelineBusyError)
+def handle_pipeline_busy(error):
+
+    return jsonify({
+        "success": False,
+        "message": "別のデータ取得・分析処理が実行中です"
+    }), 409
+
+
 if __name__ == "__main__":
     app.run(
         host="127.0.0.1",
         port=8000,
         debug=False
     )
+
+
 
 
 

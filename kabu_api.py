@@ -1,4 +1,6 @@
-﻿import threading
+﻿from pipeline_lock import exclusive_operation
+
+import threading
 from urllib.parse import urlsplit
 
 import requests
@@ -41,6 +43,7 @@ class KabuAPI:
         if not 1 <= self.timeout <= 60:
             raise KabuAPIError("タイムアウト設定が不正です")
 
+    @exclusive_operation
     def authenticate(self):
 
         with self._lock:
@@ -110,6 +113,7 @@ class KabuAPI:
 
 
 
+    @exclusive_operation
     def get_ranking(self, ranking_type=1, exchange="T"):
 
         if ranking_type not in range(1, 8):
@@ -197,6 +201,7 @@ class KabuAPI:
 
 
 
+    @exclusive_operation
     def _get_stock_data(self, endpoint, symbol, exchange=1):
 
         import re
@@ -296,6 +301,9 @@ class KabuAPI:
 
 
 kabu_api = KabuAPI()
+
+
+
 
 
 

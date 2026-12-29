@@ -10,7 +10,7 @@ from stock_screener import screen_stocks
 from stock_collector import collect_stocks
 from stock_database import get_analyzed_stocks
 from stock_filter import filter_stocks
-from history_collector import collect_history
+from history_batch import collect_history_batch
 from candidate_selector import select_candidates
 
 from pipeline_lock import pipeline_lock
@@ -248,35 +248,25 @@ def run_live():
                 filtered_count=len(filtered)
             )
 
-            history = collect_history(limit=30)
+            batch = collect_history_batch(filtered)
 
             expected_history = {
                 stock["symbol"]
                 for stock in filtered
             }
 
-            actual_history = {
-                row["symbol"]
-                for row in history
-                if row["success"]
-            }
-
             if (
-                actual_history != expected_history
-                or len(history) != len(filtered)
-                or not all(
-                    row["success"]
-                    for row in history
-                )
+                set(batch["frames"]) != expected_history
+                or batch["stock_count"] != len(filtered)
             ):
 
                 raise LivePipelineError(
-                    "Incomplete history collection"
+                    "History batch mismatch"
                 )
 
             progress(
                 "SELECTION",
-                history_count=len(actual_history)
+                history_count=batch["stock_count"]
             )
 
             latest = get_latest_scan()
@@ -291,7 +281,7 @@ def run_live():
                 limit=10,
                 min_score=55,
                 budget=500000,
-                fetched_since=started_at
+                history_batch=batch
             )
 
             if result["scan_id"] != scan_id:
@@ -310,6 +300,7 @@ def run_live():
 
             result["pipeline_id"] = run_id
             result["execution_mode"] = "LIVE"
+            result["history_batch_id"] = batch["batch_id"]
             result["mode"] = "PAPER_ANALYSIS"
 
             finish_pipeline(
@@ -354,5 +345,6 @@ if __name__ == "__main__":
     print("Pipeline ID:", result["id"])
     print("Status:", result["status"])
     print("Candidates:", result["candidate_count"])
+
 
 

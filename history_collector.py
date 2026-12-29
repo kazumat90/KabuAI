@@ -1,4 +1,6 @@
-﻿import argparse
+﻿from pipeline_lock import exclusive_operation
+
+import argparse
 import time
 
 from database import get_latest_scan
@@ -17,6 +19,7 @@ from history_database import (
 )
 
 
+@exclusive_operation
 def collect_history(limit=30):
 
     if not 1 <= limit <= 30:
@@ -122,3 +125,4 @@ if __name__ == "__main__":
     args = parser.parse_args()
 
     collect_history(args.limit)
+

@@ -1,4 +1,6 @@
-﻿import argparse
+﻿from pipeline_lock import exclusive_operation
+
+import argparse
 import threading
 
 from database import get_latest_scan, now
@@ -28,6 +30,7 @@ class MorningPipeline:
         self._lock = threading.Lock()
 
 
+    @exclusive_operation
     def run_review(self):
 
         if not self._lock.acquire(blocking=False):
@@ -195,3 +198,4 @@ if __name__ == "__main__":
     ]:
 
         print(key + ":", result[key])
+

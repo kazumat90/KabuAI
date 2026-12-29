@@ -1,4 +1,6 @@
-﻿import argparse
+﻿from pipeline_lock import exclusive_operation
+
+import argparse
 import time
 
 from kabu_api import kabu_api, KabuAPIError
@@ -7,6 +9,7 @@ from stock_analyzer import analyze_stock
 from stock_database import init_stock_db, save_stock
 
 
+@exclusive_operation
 def collect_stocks(limit=30):
 
     if not 1 <= limit <= 30:
@@ -111,3 +114,4 @@ if __name__ == "__main__":
     args = parser.parse_args()
 
     collect_stocks(args.limit)
+
