@@ -30,14 +30,22 @@ class LivePipelineError(Exception):
 
 def validate_market_time():
 
-    current = pd.Timestamp.now(tz="Asia/Tokyo")
+    from market_calendar import (
+        is_trading_day,
+        is_morning_window
+    )
 
-    if current.weekday() >= 5:
-        raise LivePipelineError("Weekend")
+    current = pd.Timestamp.now(
+        tz="Asia/Tokyo"
+    )
 
-    minutes = current.hour * 60 + current.minute
+    if not is_trading_day(current):
 
-    if not 560 <= minutes < 660:
+        raise LivePipelineError(
+            "Exchange closed"
+        )
+
+    if not is_morning_window(current):
 
         raise LivePipelineError(
             "Outside morning execution window"
@@ -282,7 +290,8 @@ def run_live():
             result = select_candidates(
                 limit=10,
                 min_score=55,
-                budget=500000
+                budget=500000,
+                fetched_since=started_at
             )
 
             if result["scan_id"] != scan_id:
@@ -345,3 +354,5 @@ if __name__ == "__main__":
     print("Pipeline ID:", result["id"])
     print("Status:", result["status"])
     print("Candidates:", result["candidate_count"])
+
+

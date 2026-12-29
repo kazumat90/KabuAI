@@ -193,3 +193,46 @@ if __name__ == "__main__":
     init_history_db()
 
     print("History database initialized")
+
+
+def load_fresh_candles(
+    symbol,
+    interval,
+    fetched_since,
+    exchange=1,
+    source="YAHOO_FINANCE"
+):
+
+    import pandas as pd
+
+    cutoff = pd.Timestamp(fetched_since)
+
+    if cutoff.tzinfo is None:
+        raise ValueError("Timezone required")
+
+    cutoff = cutoff.tz_convert("UTC")
+
+    df = load_candles(
+        symbol,
+        interval,
+        exchange=exchange,
+        source=source,
+        limit=1000
+    )
+
+    if df.empty:
+        return df
+
+    fetched_times = pd.to_datetime(
+        df["fetched_at"],
+        utc=True,
+        errors="coerce"
+    )
+
+    valid = (
+        fetched_times.notna()
+        & (fetched_times >= cutoff)
+    )
+
+    return df.loc[valid].copy()
+

@@ -6,7 +6,7 @@ from database import get_latest_scan
 from stock_database import get_analyzed_stocks
 from stock_filter import filter_stocks
 
-from history_database import load_candles
+from history_database import load_candles, load_fresh_candles
 
 from technical_analyzer import (
     analyze_history,
@@ -22,7 +22,8 @@ from technical_scorer import (
 def select_candidates(
     limit=10,
     min_score=55,
-    budget=500000
+    budget=500000,
+    fetched_since=None
 ):
 
     if not isinstance(limit, int) or not 1 <= limit <= 10:
@@ -71,8 +72,20 @@ def select_candidates(
 
         try:
 
-            daily_df = load_candles(symbol, "1d")
-            intraday_df = load_candles(symbol, "5m")
+            if fetched_since is None:
+
+                daily_df = load_candles(symbol, "1d")
+                intraday_df = load_candles(symbol, "5m")
+
+            else:
+
+                daily_df = load_fresh_candles(
+                    symbol, "1d", fetched_since
+                )
+
+                intraday_df = load_fresh_candles(
+                    symbol, "5m", fetched_since
+                )
 
             if daily_df.empty or intraday_df.empty:
                 raise TechnicalError("History unavailable")
@@ -235,3 +248,4 @@ if __name__ == "__main__":
             row["name"],
             " / ".join(row["reasons"])
         )
+
