@@ -1,0 +1,276 @@
+﻿<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>KabuAI Dashboard</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<aside class="sidebar">
+    <div class="brand">Kabu<span>AI</span></div>
+    <div class="menu-label">MAIN MENU</div>
+
+    <nav>
+        <button class="nav-item active" data-page="dashboard">ダッシュボード</button>
+        <button class="nav-item" data-page="ranking">ランキング</button>
+        <button class="nav-item" data-page="analysis">銘柄分析</button>
+        <button class="nav-item" data-page="candidates">購入候補</button>
+        <button class="nav-item" data-page="logs">実行ログ</button>
+        <button class="nav-item" data-page="settings">設定</button>
+    </nav>
+
+    <div class="sidebar-footer">KabuAI v0.1.0</div>
+</aside>
+
+<main class="main">
+
+    <header class="header">
+        <h2 id="page-title">ダッシュボード</h2>
+        <div class="header-right">
+            <span id="clock">--:--:--</span>
+            <span id="server-status" class="badge">確認中</span>
+        </div>
+    </header>
+
+    <section id="dashboard" class="page active">
+
+        <div class="metrics">
+            <div class="card">
+                <div class="label">API接続</div>
+                <div class="value warning" id="api-status">未接続</div>
+            </div>
+
+            <div class="card">
+                <div class="label">運用モード</div>
+                <div class="value accent" id="mode">PAPER</div>
+            </div>
+
+            <div class="card">
+                <div class="label">取得銘柄</div>
+                <div class="value" id="stock-count">0</div>
+            </div>
+
+            <div class="card">
+                <div class="label">購入候補</div>
+                <div class="value" id="candidate-count">0</div>
+            </div>
+        </div>
+
+        <div class="card scanner">
+            <h3>Morning Scanner</h3>
+            <p>ランキング取得・銘柄分析</p>
+            <p>最終実行：<span id="last-scan">未実行</span></p>
+            <button class="primary-button" disabled>
+                スキャン開始
+            </button>
+            <small>スキャン機能は未実装です</small>
+        </div>
+
+        <div class="card">
+            <h3>購入候補銘柄</h3>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>順位</th>
+                            <th>銘柄コード</th>
+                            <th>銘柄名</th>
+                            <th>株価</th>
+                            <th>前日比</th>
+                            <th>スコア</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td colspan="6" class="empty">
+                                データがありません
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>システム状態</h3>
+            <div class="console" id="system-log">サーバー状態を確認中...</div>
+        </div>
+
+    </section>
+
+    <section id="ranking" class="page">
+
+        <div class="card">
+            <h3>株式ランキング取得</h3>
+
+            <div class="ranking-controls">
+
+                <div class="setting-field">
+                    <label>ランキング種別</label>
+                    <select id="ranking-type">
+                        <option value="1">値上がり率</option>
+                        <option value="2">値下がり率</option>
+                        <option value="3">売買高上位</option>
+                        <option value="4">売買代金</option>
+                        <option value="5">TICK回数</option>
+                        <option value="6">売買高急増</option>
+                        <option value="7">売買代金急増</option>
+                    </select>
+                </div>
+
+                <div class="setting-field">
+                    <label>対象市場</label>
+                    <select id="ranking-exchange">
+                        <option value="ALL">全市場</option>
+                        <option value="T" selected>東証全体</option>
+                        <option value="TP">東証プライム</option>
+                        <option value="TS">東証スタンダード</option>
+                        <option value="TG">グロース250</option>
+                        <option value="M">名証</option>
+                        <option value="FK">福証</option>
+                        <option value="S">札証</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <button id="ranking-button" class="primary-button">
+                ランキング取得
+            </button>
+
+            <div id="ranking-result" class="connect-result">
+                未取得
+            </div>
+        </div>
+
+        <div class="metrics">
+            <div class="card">
+                <div class="label">取得件数</div>
+                <div class="value" id="ranking-count">0</div>
+            </div>
+
+            <div class="card">
+                <div class="label">取得時刻</div>
+                <div class="value" id="ranking-time">--:--:--</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>ランキング一覧</h3>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>順位</th>
+                            <th>銘柄コード</th>
+                            <th>銘柄名</th>
+                            <th>市場</th>
+                            <th>現在値（円）</th>
+                            <th>前日比（円）</th>
+                            <th>騰落率（%）</th>
+                            <th>出来高（千株）</th>
+                            <th>売買代金（百万円）</th>
+                            <th>TICK回数</th>
+                            <th>急増率（%）</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="ranking-body">
+                        <tr>
+                            <td colspan="11" class="empty">
+                                データがありません
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </section>
+
+    <section id="analysis" class="page">
+        <div class="card"><h3>銘柄分析</h3><p>未実装</p></div>
+    </section>
+
+    <section id="candidates" class="page">
+        <div class="card"><h3>購入候補</h3><p>未実装</p></div>
+    </section>
+
+    <section id="logs" class="page">
+        <div class="card"><h3>実行ログ</h3><p>未実装</p></div>
+    </section>
+
+    <section id="settings" class="page">
+
+        <div class="card">
+            <h3>kabuステーション API</h3>
+
+            <div class="setting-field">
+                <label>API接続先</label>
+                <input id="setting-url" type="text" readonly>
+            </div>
+
+            <div class="setting-field">
+                <label>APIパスワード</label>
+                <div class="setting-value" id="setting-password">
+                    確認中
+                </div>
+            </div>
+
+            <div class="setting-field">
+                <label>タイムアウト（秒）</label>
+                <input id="setting-timeout" type="number" readonly>
+            </div>
+
+            <div class="setting-row">
+                <span>API通信</span>
+                <span id="setting-enabled">確認中</span>
+            </div>
+
+            <div class="setting-row">
+                <span>運用モード</span>
+                <span id="setting-mode">確認中</span>
+            </div>
+
+            <button class="primary-button" id="connect-button">
+                接続テスト
+            </button>
+
+            <div id="connect-result" class="connect-result">
+                接続テスト未実行
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>システム設定</h3>
+
+            <div class="setting-row">
+                <span>設定ファイル</span>
+                <span>.env</span>
+            </div>
+
+            <div class="setting-row">
+                <span>実注文機能</span>
+                <span>未実装</span>
+            </div>
+
+            <div class="setting-row">
+                <span>自動実行</span>
+                <span>未実装</span>
+            </div>
+        </div>
+
+    </section>
+
+</main>
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
+
+
+
