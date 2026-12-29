@@ -196,6 +196,106 @@ class KabuAPI:
             }
 
 
+
+    def _get_stock_data(self, endpoint, symbol, exchange=1):
+
+        import re
+
+        if endpoint not in {"symbol", "board"}:
+            raise KabuAPIError("不正なAPI指定です")
+
+        symbol = str(symbol).strip().upper()
+
+        if not re.fullmatch(r"[0-9A-Z]{4}", symbol):
+            raise KabuAPIError("銘柄コードが不正です")
+
+        if exchange != 1:
+            raise KabuAPIError("現在は東証のみ対応しています")
+
+        with self._lock:
+
+            self._check_config()
+
+            if not self._token:
+                raise KabuAPIError(
+                    "先にAPI認証を行ってください"
+                )
+
+            try:
+
+                with requests.Session() as session:
+
+                    session.trust_env = False
+
+                    response = session.get(
+                        f"{self.base_url}/{endpoint}/{symbol}@{exchange}",
+                        headers={
+                            "X-API-KEY": self._token
+                        },
+                        timeout=self.timeout,
+                        allow_redirects=False
+                    )
+
+            except requests.exceptions.Timeout:
+                raise KabuAPIError(
+                    f"{endpoint}: タイムアウト"
+                ) from None
+
+            except requests.exceptions.RequestException:
+                raise KabuAPIError(
+                    f"{endpoint}: 通信エラー"
+                ) from None
+
+            if response.status_code == 401:
+
+                self._token = None
+
+                raise KabuAPIError(
+                    "認証が無効です。再認証してください"
+                )
+
+            if response.status_code != 200:
+
+                raise KabuAPIError(
+                    f"{endpoint}: HTTP {response.status_code}"
+                )
+
+            try:
+                data = response.json()
+
+            except ValueError:
+                raise KabuAPIError(
+                    "API応答がJSON形式ではありません"
+                ) from None
+
+            if not isinstance(data, dict):
+                raise KabuAPIError("API応答形式が不正です")
+
+            if str(data.get("Symbol", "")).upper() != symbol:
+                raise KabuAPIError("応答銘柄が一致しません")
+
+            return data
+
+
+    def get_symbol(self, symbol, exchange=1):
+
+        return self._get_stock_data(
+            "symbol",
+            symbol,
+            exchange
+        )
+
+
+    def get_board(self, symbol, exchange=1):
+
+        return self._get_stock_data(
+            "board",
+            symbol,
+            exchange
+        )
+
+
 kabu_api = KabuAPI()
+
 
 
