@@ -282,12 +282,56 @@ def analysis():
     })
 
 
+
+from candidate_selector import select_candidates
+from history_database import init_history_db
+
+init_history_db()
+
+
+@app.get("/api/candidates")
+def candidates():
+
+    if request.host != "127.0.0.1:8000":
+        return jsonify({
+            "success": False,
+            "message": "Invalid host"
+        }), 403
+
+    try:
+
+        result = select_candidates(
+            limit=int(
+                request.args.get("limit", "10")
+            ),
+            min_score=float(
+                request.args.get("min_score", "55")
+            ),
+            budget=float(
+                request.args.get("budget", "500000")
+            )
+        )
+
+        return jsonify({
+            "success": True,
+            **result
+        })
+
+    except ValueError as error:
+
+        return jsonify({
+            "success": False,
+            "message": str(error)
+        }), 400
+
+
 if __name__ == "__main__":
     app.run(
         host="127.0.0.1",
         port=8000,
         debug=False
     )
+
 
 
 
