@@ -670,3 +670,81 @@ th {
 
 }
 
+
+
+/* Pipeline Manager */
+
+.pipeline-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 16px 0;
+}
+
+.pipeline-controls button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.pipeline-progress-track {
+    height: 10px;
+    background: #334155;
+    border-radius: 6px;
+    overflow: hidden;
+    margin: 20px 0;
+}
+
+#pipeline-progress-bar {
+    width: 0;
+    height: 100%;
+    background: #22c55e;
+    transition: width 0.3s;
+}
+
+.pipeline-stage {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    margin: 6px 0;
+    border-radius: 6px;
+    background: #172337;
+}
+
+.pipeline-stage-icon {
+    width: 22px;
+    font-weight: bold;
+    text-align: center;
+}
+
+.pipeline-stage.completed {
+    color: #4ade80;
+}
+
+.pipeline-stage.active {
+    color: #38bdf8;
+    border: 1px solid #38bdf8;
+}
+
+.pipeline-stage.pending {
+    color: #64748b;
+}
+
+.pipeline-stage.failed {
+    color: #f87171;
+    border: 1px solid #f87171;
+}
+
+#pipeline-error {
+    color: #f87171;
+    overflow-wrap: anywhere;
+}
+
+#pipeline-message {
+    color: #94a3b8;
+}
+
+#logs .analysis-table-wrap table {
+    min-width: 700px;
+}
+

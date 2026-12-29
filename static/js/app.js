@@ -1198,3 +1198,423 @@ document.querySelector('[data-page="candidates"]')
 });
 
 
+
+
+/* Morning Pipeline Manager */
+
+let pipelinePolling = false;
+let pipelineSubmitting = false;
+
+const pipelineStages = {
+    LIVE: [
+        ["START", "実行開始"],
+        ["RANKING", "ランキング取得"],
+        ["SCREENING", "一次スクリーニング"],
+        ["COLLECTION", "個別情報取得"],
+        ["VALIDATION", "データ品質確認"],
+        ["HISTORY", "時系列データ取得"],
+        ["SELECTION", "テクニカル分析・候補選定"],
+        ["SAVE", "SQLite保存"],
+        ["FINISH", "完了"]
+    ],
+    REVIEW: [
+        ["START", "実行開始"],
+        ["VALIDATION", "保存データ確認"],
+        ["SCREENING", "一次スクリーニング"],
+        ["COLLECTION_CHECK", "個別情報照合"],
+        ["FILTERING", "二次スクリーニング"],
+        ["SELECTION", "テクニカル分析・候補選定"],
+        ["SAVE", "SQLite保存"],
+        ["FINISH", "完了"]
+    ]
+};
+
+
+function renderPipelineStages(stage, status, mode) {
+
+    const container = $("pipeline-stage-list");
+
+    container.replaceChildren();
+
+    const stages = pipelineStages[mode] ||
+                   pipelineStages.REVIEW;
+
+    const current = stages.findIndex(
+        item => item[0] === stage
+    );
+
+    const percent = status === "SUCCESS"
+        ? 100
+        : Math.max(0, current) /
+          stages.length * 100;
+
+    $("pipeline-progress-bar").style.width =
+        percent + "%";
+
+    stages.forEach(([key, label], index) => {
+
+        let state = "pending";
+        let symbol = "○";
+
+        if (status === "SUCCESS" || index < current) {
+
+            state = "completed";
+            symbol = "✓";
+
+        } else if (index === current) {
+
+            if (status === "FAILED") {
+
+                state = "failed";
+                symbol = "×";
+
+            } else {
+
+                state = "active";
+                symbol = "●";
+
+            }
+
+        }
+
+        const row = candidateElement(
+            "div", null, "pipeline-stage " + state
+        );
+
+        row.appendChild(
+            candidateElement(
+                "span", symbol, "pipeline-stage-icon"
+            )
+        );
+
+        row.appendChild(
+            candidateElement("span", label)
+        );
+
+        container.appendChild(row);
+
+    });
+
+}
+
+
+function renderPipeline(data) {
+
+    const worker = data.worker;
+    const latest = data.latest;
+
+    const busy = worker.running ||
+                 pipelineSubmitting;
+
+    $("pipeline-review-button").disabled = busy;
+
+    $("pipeline-live-button").disabled =
+        busy || !data.live_enabled;
+
+    const activeRun = latest &&
+        worker.started_at &&
+        Date.parse(latest.started_at) >=
+        Date.parse(worker.started_at);
+
+    const record = worker.running && !activeRun
+        ? null
+        : latest;
+
+    const mode = worker.running
+        ? worker.mode
+        : record?.result?.execution_mode ||
+          (activeRun ? worker.mode : null) ||
+          "-";
+
+    $("pipeline-mode").textContent = mode;
+
+    const status = worker.running
+        ? "RUNNING"
+        : worker.error
+            ? "FAILED"
+            : record?.status === "RUNNING"
+                ? "UNKNOWN"
+                : record?.status || "未実行";
+
+    $("pipeline-status").textContent = status;
+
+    $("pipeline-status").className =
+        "value " +
+        (status === "SUCCESS" ? "success" : "");
+
+    const stage = record?.stage ||
+                  (worker.running ? "START" : null);
+
+    renderPipelineStages(stage, status, mode);
+
+    const fields = {
+        "pipeline-id": "id",
+        "pipeline-scan-id": "scan_id",
+        "pipeline-started": "started_at",
+        "pipeline-finished": "finished_at",
+        "pipeline-ranking-count": "ranking_count",
+        "pipeline-screened-count": "screened_count",
+        "pipeline-collected-count": "collected_count",
+        "pipeline-filtered-count": "filtered_count",
+        "pipeline-history-count": "history_count"
+    };
+
+    Object.entries(fields).forEach(([id, key]) => {
+
+        $(id).textContent = record?.[key] ?? "-";
+
+    });
+
+    const successful =
+        !worker.running &&
+        !worker.error &&
+        record?.status === "SUCCESS";
+
+    $("pipeline-candidates").textContent =
+        successful ? record.candidate_count : "-";
+
+    $("pipeline-error").textContent =
+        worker.error ||
+        record?.error ||
+        (status === "UNKNOWN"
+            ? "実行終了状態を確認できません"
+            : "");
+
+    $("pipeline-message").textContent =
+        worker.running
+            ? "パイプライン実行中..."
+            : worker.error
+                ? "パイプライン実行失敗"
+                : "最新実行記録を表示しています";
+
+    const tbody = $("pipeline-candidate-body");
+
+    tbody.replaceChildren();
+
+    const candidates = successful
+        ? record.result?.candidates || []
+        : [];
+
+    candidates.forEach(stock => {
+
+        const tr = document.createElement("tr");
+
+        [
+            stock.rank,
+            stock.symbol,
+            stock.name,
+            candidateNumber(stock.current_price),
+            candidateNumber(stock.minimum_cost),
+            candidateNumber(stock.total_score)
+        ].forEach(value => {
+
+            addRankingCell(tr, value);
+
+        });
+
+        tbody.appendChild(tr);
+
+    });
+
+    if (!candidates.length) {
+
+        const tr = document.createElement("tr");
+
+        const td = candidateElement(
+            "td",
+            "表示できる購入候補はありません",
+            "empty"
+        );
+
+        td.colSpan = 6;
+
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+
+    }
+
+}
+
+
+async function refreshPipeline() {
+
+    if (pipelinePolling) {
+        return;
+    }
+
+    pipelinePolling = true;
+
+    try {
+
+        const response = await fetch(
+            "/api/pipeline/status",
+            {cache: "no-store"}
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+
+            throw new Error("状態取得失敗");
+
+        }
+
+        renderPipeline(data);
+
+    } catch (error) {
+
+        $("pipeline-message").textContent =
+            "状態取得失敗: " + error.message;
+
+        $("pipeline-review-button").disabled = true;
+        $("pipeline-live-button").disabled = true;
+
+    } finally {
+
+        pipelinePolling = false;
+
+    }
+
+}
+
+
+async function refreshMarketStatus() {
+
+    try {
+
+        const response = await fetch(
+            "/api/market/status",
+            {cache: "no-store"}
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+
+            throw new Error("Market status unavailable");
+
+        }
+
+        $("pipeline-market").textContent =
+            !data.trading_day
+                ? "休場日"
+                : data.morning_window
+                    ? "実行時間内"
+                    : "時間外";
+
+    } catch (error) {
+
+        $("pipeline-market").textContent = "取得失敗";
+
+    }
+
+}
+
+
+async function startPipeline(mode) {
+
+    if (pipelineSubmitting) {
+        return;
+    }
+
+    pipelineSubmitting = true;
+
+    $("pipeline-review-button").disabled = true;
+    $("pipeline-live-button").disabled = true;
+
+    $("pipeline-message").textContent =
+        "実行要求を送信しています...";
+
+    try {
+
+        const response = await fetch(
+            "/api/pipeline/start",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({mode})
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+
+            throw new Error(
+                data.message || "実行開始失敗"
+            );
+
+        }
+
+    } catch (error) {
+
+        $("pipeline-message").textContent =
+            error.message;
+
+        window.alert(error.message);
+
+    } finally {
+
+        pipelineSubmitting = false;
+
+        await refreshPipeline();
+
+    }
+
+}
+
+
+$("pipeline-review-button")
+    .addEventListener("click", () => {
+
+        startPipeline("REVIEW");
+
+    });
+
+
+$("pipeline-live-button")
+    .addEventListener("click", () => {
+
+        if (window.confirm(
+            "新規市場データを取得しますか？"
+        )) {
+
+            startPipeline("LIVE");
+
+        }
+
+    });
+
+
+document.querySelector('[data-page="logs"]')
+    .addEventListener("click", () => {
+
+        refreshPipeline();
+        refreshMarketStatus();
+
+    });
+
+
+setInterval(() => {
+
+    if ($("logs").classList.contains("active")) {
+
+        refreshPipeline();
+
+    }
+
+}, 2000);
+
+
+setInterval(() => {
+
+    if ($("logs").classList.contains("active")) {
+
+        refreshMarketStatus();
+
+    }
+
+}, 30000);
+

@@ -473,7 +473,158 @@
     </section>
 
     <section id="logs" class="page">
-        <div class="card"><h3>実行ログ</h3><p>未実装</p></div>
+        <div class="card">
+
+    <h3>Morning Pipeline 実行管理</h3>
+
+    <div class="pipeline-controls">
+
+        <button id="pipeline-live-button"
+                class="primary-button"
+                disabled>
+            Morning Pipeline 一括実行
+        </button>
+
+        <button id="pipeline-review-button"
+                class="primary-button">
+            保存データで再分析
+        </button>
+
+    </div>
+
+    <p id="pipeline-message">
+        実行状態を確認中...
+    </p>
+
+    <small>
+        LIVE実行は実証試験完了まで無効です。
+        実注文は行いません。
+    </small>
+
+</div>
+
+<div class="candidate-stats">
+
+    <div class="card">
+        <h3>市場状態</h3>
+        <div class="value" id="pipeline-market">-</div>
+    </div>
+
+    <div class="card">
+        <h3>実行状態</h3>
+        <div class="value" id="pipeline-status">-</div>
+    </div>
+
+    <div class="card">
+        <h3>実行モード</h3>
+        <div class="value" id="pipeline-mode">-</div>
+    </div>
+
+    <div class="card">
+        <h3>購入候補</h3>
+        <div class="value success"
+             id="pipeline-candidates">-</div>
+    </div>
+
+</div>
+
+<div class="card">
+
+    <h3>実行進捗</h3>
+
+    <div class="pipeline-progress-track">
+
+        <div id="pipeline-progress-bar"></div>
+
+    </div>
+
+    <div id="pipeline-stage-list"></div>
+
+</div>
+
+<div class="card">
+
+    <h3>最新実行記録</h3>
+
+    <div class="candidate-metrics">
+
+        <div class="candidate-metric">
+            <small>Pipeline ID</small>
+            <strong id="pipeline-id">-</strong>
+        </div>
+
+        <div class="candidate-metric">
+            <small>Scan ID</small>
+            <strong id="pipeline-scan-id">-</strong>
+        </div>
+
+        <div class="candidate-metric">
+            <small>開始時刻</small>
+            <strong id="pipeline-started">-</strong>
+        </div>
+
+        <div class="candidate-metric">
+            <small>終了時刻</small>
+            <strong id="pipeline-finished">-</strong>
+        </div>
+
+        <div class="candidate-metric">
+            <small>ランキング銘柄数</small>
+            <strong id="pipeline-ranking-count">-</strong>
+        </div>
+
+        <div class="candidate-metric">
+            <small>一次選定</small>
+            <strong id="pipeline-screened-count">-</strong>
+        </div>
+
+        <div class="candidate-metric">
+            <small>個別情報取得</small>
+            <strong id="pipeline-collected-count">-</strong>
+        </div>
+
+        <div class="candidate-metric">
+            <small>二次選定</small>
+            <strong id="pipeline-filtered-count">-</strong>
+        </div>
+
+        <div class="candidate-metric">
+            <small>テクニカル評価</small>
+            <strong id="pipeline-history-count">-</strong>
+        </div>
+
+    </div>
+
+    <p id="pipeline-error"></p>
+
+</div>
+
+<div class="card">
+
+    <h3>保存済み購入候補</h3>
+
+    <div class="analysis-table-wrap">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>順位</th>
+                    <th>コード</th>
+                    <th>銘柄名</th>
+                    <th>株価</th>
+                    <th>購入金額</th>
+                    <th>総合スコア</th>
+                </tr>
+            </thead>
+
+            <tbody id="pipeline-candidate-body"></tbody>
+
+        </table>
+
+    </div>
+
+</div>
     </section>
 
     <section id="settings" class="page">
@@ -543,6 +694,7 @@
 <script src="{{ url_for('static', filename='js/app.js') }}"></script>
 </body>
 </html>
+
 
 
 

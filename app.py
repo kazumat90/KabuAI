@@ -341,12 +341,119 @@ def handle_pipeline_busy(error):
     }), 409
 
 
+
+from pipeline_manager import (
+    pipeline_manager,
+    PipelineManagerError
+)
+
+from pipeline_database import (
+    init_pipeline_db,
+    get_latest_pipeline
+)
+
+from market_calendar import get_market_status
+
+init_pipeline_db()
+
+GUI_LIVE_ENABLED = False
+
+
+@app.post("/api/pipeline/start")
+def start_pipeline_api():
+
+    if request.host != "127.0.0.1:8000":
+
+        return jsonify({
+            "success": False,
+            "message": "Invalid host"
+        }), 403
+
+    if request.headers.get("Origin") != \
+            "http://127.0.0.1:8000":
+
+        return jsonify({
+            "success": False,
+            "message": "Invalid origin"
+        }), 403
+
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+
+        return jsonify({
+            "success": False,
+            "message": "Invalid request"
+        }), 400
+
+    mode = data.get("mode")
+
+    if mode not in ("REVIEW", "LIVE"):
+
+        return jsonify({
+            "success": False,
+            "message": "Invalid mode"
+        }), 400
+
+    if mode == "LIVE" and not GUI_LIVE_ENABLED:
+
+        return jsonify({
+            "success": False,
+            "message": "LIVE execution is disabled"
+        }), 403
+
+    try:
+
+        state = pipeline_manager.start(mode)
+
+        return jsonify({
+            "success": True,
+            "worker": state
+        }), 202
+
+    except PipelineManagerError as error:
+
+        return jsonify({
+            "success": False,
+            "message": str(error)
+        }), 409
+
+
+@app.get("/api/pipeline/status")
+def pipeline_status_api():
+
+    return jsonify({
+        "success": True,
+        "live_enabled": GUI_LIVE_ENABLED,
+        **pipeline_manager.status()
+    })
+
+
+@app.get("/api/pipeline/latest")
+def latest_pipeline_api():
+
+    return jsonify({
+        "success": True,
+        "pipeline": get_latest_pipeline()
+    })
+
+
+@app.get("/api/market/status")
+def market_status_api():
+
+    return jsonify({
+        "success": True,
+        **get_market_status()
+    })
+
+
 if __name__ == "__main__":
     app.run(
         host="127.0.0.1",
         port=8000,
         debug=False
     )
+
 
 
 
