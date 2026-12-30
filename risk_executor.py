@@ -7,6 +7,14 @@ from database import connect_db
 from config import Config
 from risk_config import RiskConfig as C
 from risk_manager import evaluate_trade
+
+from market_execution_guard import (
+    validate_market_source
+)
+
+from market_risk_collector import (
+    evaluate_latest_market
+)
 from pipeline_lock import exclusive_operation
 
 from risk_database import (
@@ -166,7 +174,7 @@ def get_settings():
 
 
 @exclusive_operation
-def run_risk_review(ai_run_id=None):
+def run_risk(ai_run_id=None, mode="REVIEW"):
 
     if (
         C.MODE != "PAPER"
@@ -175,6 +183,18 @@ def run_risk_review(ai_run_id=None):
 
         raise RiskExecutionError(
             "PAPER mode required"
+        )
+
+    if mode not in ("REVIEW", "MARKET"):
+
+        raise RiskExecutionError(
+            "Invalid execution mode"
+        )
+
+    if mode == "MARKET" and ai_run_id is None:
+
+        raise RiskExecutionError(
+            "Explicit AI Run ID required"
         )
 
     init_risk_db()
@@ -186,6 +206,10 @@ def run_risk_review(ai_run_id=None):
         pipeline
     )
 
+    if mode == "MARKET":
+
+        validate_market_source(ai, pipeline)
+
     settings = get_settings()
 
     capital = Decimal(
@@ -195,7 +219,7 @@ def run_risk_review(ai_run_id=None):
     run_id = start_risk_run(
         pipeline["id"],
         ai["id"],
-        "REVIEW",
+        mode,
         float(capital),
         settings
     )
@@ -213,15 +237,31 @@ def run_risk_review(ai_run_id=None):
 
             stock = stocks[decision["symbol"]]
 
-            item = evaluate_trade(
-                stock=stock,
-                decision=decision,
-                equity=float(capital),
-                available_cash=float(cash),
-                current_exposure=float(exposure),
-                daily_risk_used=float(risk_used),
-                position_count=positions
-            )
+            account = {
+                "equity": float(capital),
+                "available_cash": float(cash),
+                "current_exposure": float(exposure),
+                "daily_risk_used": float(risk_used),
+                "position_count": positions
+            }
+
+            if mode == "MARKET":
+
+                item = evaluate_latest_market(
+                    stock=stock,
+                    decision=decision,
+                    ai=ai,
+                    pipeline=pipeline,
+                    **account
+                )
+
+            else:
+
+                item = evaluate_trade(
+                    stock=stock,
+                    decision=decision,
+                    **account
+                )
 
             if item["order_allowed"] is not False:
 
@@ -250,7 +290,7 @@ def run_risk_review(ai_run_id=None):
             "risk_run_id": run_id,
             "pipeline_id": pipeline["id"],
             "ai_run_id": ai["id"],
-            "mode": "REVIEW",
+            "mode": mode,
             "initial_capital": float(capital),
             "buy_count": len(buys),
             "approved_count": positions,
@@ -271,6 +311,22 @@ def run_risk_review(ai_run_id=None):
         fail_risk_run(run_id, error)
 
         raise
+
+
+def run_risk_review(ai_run_id=None):
+
+    return run_risk(
+        ai_run_id=ai_run_id,
+        mode="REVIEW"
+    )
+
+
+def run_risk_market(ai_run_id):
+
+    return run_risk(
+        ai_run_id=ai_run_id,
+        mode="MARKET"
+    )
 
 
 if __name__ == "__main__":
@@ -296,3 +352,4 @@ if __name__ == "__main__":
     ))
 
     print("Historical review only. No orders.")
+
