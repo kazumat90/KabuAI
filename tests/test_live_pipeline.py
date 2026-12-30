@@ -449,6 +449,87 @@ class TestLivePipeline(unittest.TestCase):
         self.fetch.assert_not_called()
 
 
+    def test_10_partial_stale_snapshot(self):
+
+        stale = {
+            **self.snapshot,
+            "symbol": "3744",
+            "symbol_name": "STALE STOCK",
+            "price_time": "2026-12-29T09:00:00+09:00"
+        }
+
+        screened = [
+            *self.screened,
+            {
+                "symbol": "3744",
+                "scan_id": 1
+            }
+        ]
+
+        snapshots = [
+            self.snapshot,
+            stale
+        ]
+
+        self.ranking["stock_count"] = 2
+
+        self.scan["stock_count"] = 2
+
+        with patch(
+            "live_pipeline.screen_stocks",
+            return_value=screened
+        ), patch(
+            "live_pipeline.collect_stocks",
+            return_value=screened
+        ), patch(
+            "live_pipeline.get_analyzed_stocks",
+            return_value=snapshots
+        ), patch(
+            "candidate_selector.get_analyzed_stocks",
+            return_value=snapshots
+        ):
+
+            result = run_live()
+
+        self.assertEqual(
+            result["status"],
+            "SUCCESS"
+        )
+
+        self.assertEqual(
+            result["candidate_count"],
+            1
+        )
+
+        data = result["result"]
+
+        self.assertEqual(
+            data["valid_snapshot_count"],
+            1
+        )
+
+        self.assertEqual(
+            data["freshness_excluded_count"],
+            1
+        )
+
+        self.assertEqual(
+            data["candidates"][0]["symbol"],
+            SYMBOL
+        )
+
+        self.assertEqual(
+            data["excluded"][0]["symbol"],
+            "3744"
+        )
+
+        self.assertEqual(
+            self.fetch.call_count,
+            2
+        )
+
+
 if __name__ == "__main__":
 
     unittest.main(verbosity=2)
+

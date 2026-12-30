@@ -27,7 +27,8 @@ def select_candidates(
     min_score=55,
     budget=500000,
     fetched_since=None,
-    history_batch=None
+    history_batch=None,
+    allowed_symbols=None
 ):
 
     if not isinstance(limit, int) or not 1 <= limit <= 10:
@@ -56,6 +57,14 @@ def select_candidates(
         get_analyzed_stocks(scan["id"]),
         budget=budget
     )
+
+    if allowed_symbols is not None:
+
+        stocks = [
+            stock
+            for stock in stocks
+            if stock["symbol"] in allowed_symbols
+        ]
 
     results = []
     excluded = []
@@ -268,6 +277,7 @@ if __name__ == "__main__":
             row["name"],
             " / ".join(row["reasons"])
         )
+
 
 
 

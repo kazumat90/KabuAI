@@ -28,7 +28,7 @@ class LivePipelineError(Exception):
     pass
 
 
-def validate_market_time():
+def validate_market_time(manual=False):
 
     from market_calendar import (
         is_trading_day,
@@ -45,10 +45,23 @@ def validate_market_time():
             "Exchange closed"
         )
 
-    if not is_morning_window(current):
+    if manual:
+
+        minutes = current.hour * 60 + current.minute
+
+        allowed = (
+            560 <= minutes < 690
+            or 750 <= minutes < 930
+        )
+
+    else:
+
+        allowed = is_morning_window(current)
+
+    if not allowed:
 
         raise LivePipelineError(
-            "Outside morning execution window"
+            "Outside permitted execution window"
         )
 
     return current
@@ -106,7 +119,7 @@ def validate_snapshot(stock, started_at):
         )
 
 
-def run_live():
+def run_live(manual=False):
 
     if Config.TRADING_MODE != "PAPER":
         raise LivePipelineError("PAPER mode required")
@@ -116,7 +129,7 @@ def run_live():
 
     with pipeline_lock():
 
-        started_at = validate_market_time()
+        started_at = validate_market_time(manual=manual)
 
         init_pipeline_db()
 
@@ -230,16 +243,58 @@ def run_live():
                 collected_count=len(snapshots)
             )
 
+            valid_snapshots = []
+            freshness_excluded = []
+
             for stock in snapshots:
 
-                validate_snapshot(
-                    stock,
-                    started_at
+                try:
+
+                    validate_snapshot(
+                        stock,
+                        started_at
+                    )
+
+                except (
+                    LivePipelineError,
+                    ValueError,
+                    TypeError
+                ) as error:
+
+                    freshness_excluded.append({
+                        "symbol": stock["symbol"],
+                        "name": stock["symbol_name"],
+                        "reasons": [str(error)]
+                    })
+
+                    print(
+                        "[EXCLUDED]",
+                        stock["symbol"],
+                        stock["symbol_name"],
+                        str(error),
+                        flush=True
+                    )
+
+                    continue
+
+                valid_snapshots.append(stock)
+
+            print(
+                "[VALIDATION]",
+                "Valid:", len(valid_snapshots),
+                "Excluded:", len(freshness_excluded),
+                flush=True
+            )
+
+            if not valid_snapshots:
+
+                raise LivePipelineError(
+                    "No valid stock snapshots"
                 )
 
             filtered = [
                 stock
-                for stock in filter_stocks(snapshots)
+                for stock in filter_stocks(valid_snapshots)
                 if stock["passed"]
             ]
 
@@ -281,7 +336,11 @@ def run_live():
                 limit=10,
                 min_score=55,
                 budget=500000,
-                history_batch=batch
+                history_batch=batch,
+                allowed_symbols={
+                    stock["symbol"]
+                    for stock in valid_snapshots
+                }
             )
 
             if result["scan_id"] != scan_id:
@@ -295,6 +354,20 @@ def run_live():
                 raise LivePipelineError(
                     "Incomplete technical analysis"
                 )
+
+            result["excluded"] = (
+                freshness_excluded + result["excluded"]
+            )
+
+            result["freshness_excluded_count"] = len(
+                freshness_excluded
+            )
+
+            result["valid_snapshot_count"] = len(
+                valid_snapshots
+            )
+
+            result["manual_execution"] = manual
 
             progress("SAVE")
 
@@ -333,6 +406,8 @@ if __name__ == "__main__":
         action="store_true"
     )
 
+    parser.add_argument('--manual', action='store_true')
+
     args = parser.parse_args()
 
     if not args.execute:
@@ -340,11 +415,13 @@ if __name__ == "__main__":
         print("LIVE execution not requested")
         raise SystemExit(0)
 
-    result = run_live()
+    result = run_live(manual=args.manual)
 
     print("Pipeline ID:", result["id"])
     print("Status:", result["status"])
     print("Candidates:", result["candidate_count"])
+
+
 
 
 
