@@ -84,17 +84,32 @@ def validate_market(
             "Symbol mismatch"
         )
 
-    if board.get("Exchange") != 1:
+    if board.get("Exchange") != 1 or info.get("Exchange") != 1:
 
         raise MarketValidationError(
             "Invalid exchange"
         )
 
-    if info.get("SecurityType") != 1:
+    if board.get("SecurityType") != 1:
 
         raise MarketValidationError(
             "Invalid security type"
         )
+
+    if board.get("CurrentPriceStatus") != 1:
+
+        raise MarketValidationError(
+            "Unsupported current price status"
+        )
+
+    if info.get("PriceRangeGroup") not in (
+        "10000", "10003"
+    ):
+
+        raise MarketValidationError(
+            "Unsupported price range group"
+        )
+
 
     unit = info.get("TradingUnit")
 
@@ -137,6 +152,18 @@ def validate_market(
 
     buy = board.get("Buy1") or {}
     sell = board.get("Sell1") or {}
+
+    if (
+        buy.get("Sign") != "0101"
+        or sell.get("Sign") != "0101"
+        or board.get("BidSign") != "0101"
+        or board.get("AskSign") != "0101"
+    ):
+
+        raise MarketValidationError(
+            "Non-normal quote"
+        )
+
 
     bid = buy.get("Price")
     ask = sell.get("Price")
@@ -227,3 +254,4 @@ def validate_market(
         "ai_age_seconds": ai_age,
         "technical_age_seconds": technical_age
     }
+

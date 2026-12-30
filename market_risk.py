@@ -1,5 +1,7 @@
 ﻿from copy import deepcopy
 
+from risk_manager import positive
+
 from market_validator import (
     validate_market,
     MarketValidationError
@@ -51,6 +53,7 @@ def evaluate_market_trade(
     result = evaluate_trade(
         updated,
         decision,
+        price_range_group=info.get("PriceRangeGroup"),
         **account
     )
 
@@ -59,6 +62,33 @@ def evaluate_market_trade(
     result["market"] = market
 
     if result["status"] == "APPROVED":
+
+        lower = info.get("LowerLimit")
+        upper = info.get("UpperLimit")
+
+        if (
+            not positive(lower)
+            or not positive(upper)
+            or not (
+                lower <= result["stop_price"]
+                < result["entry_price"]
+                < result["target_price"] <= upper
+            )
+        ):
+
+            return {
+                "symbol": stock["symbol"],
+                "name": stock["name"],
+                "mode": "PAPER_MARKET_PLAN",
+                "status": "REJECTED",
+                "quantity": 0,
+                "order_allowed": False,
+                "market": market,
+                "reasons": [
+                    "Invalid daily price limits"
+                ]
+            }
+
 
         if result["quantity"] > market["ask_quantity"]:
 
@@ -80,3 +110,4 @@ def evaluate_market_trade(
         ]
 
     return result
+

@@ -44,7 +44,10 @@ class MarketRiskTests(unittest.TestCase):
 
         self.info = {
             "Symbol": "5803",
-            "SecurityType": 1,
+            "Exchange": 1,
+            "PriceRangeGroup": "10003",
+            "UpperLimit": 3022,
+            "LowerLimit": 2022,
             "TradingUnit": 100
         }
 
@@ -52,16 +55,20 @@ class MarketRiskTests(unittest.TestCase):
             "Symbol": "5803",
             "Exchange": 1,
             "CurrentPrice": 2529,
+            "SecurityType": 1,
+            "CurrentPriceStatus": 1,
+            "BidSign": "0101",
+            "AskSign": "0101",
             "CurrentPriceTime": self.timestamp,
             "TradingVolume": 1000000,
             "Buy1": {
                 "Price": 2528,
-                "Qty": 1000,
+                "Qty": 1000, "Sign": "0101",
                 "Time": self.timestamp
             },
             "Sell1": {
                 "Price": 2530,
-                "Qty": 1000,
+                "Qty": 1000, "Sign": "0101",
                 "Time": self.timestamp
             }
         }
@@ -217,3 +224,4 @@ class MarketRiskTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+

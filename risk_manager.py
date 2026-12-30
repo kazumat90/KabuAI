@@ -1,5 +1,13 @@
 ﻿import math
 
+from decimal import Decimal
+
+from tick_size import (
+    round_price,
+    is_valid_price,
+    TickSizeError
+)
+
 from risk_config import RiskConfig as C
 
 
@@ -32,7 +40,7 @@ def evaluate_trade(
     available_cash,
     current_exposure=0,
     daily_risk_used=0,
-    position_count=0
+    position_count=0, price_range_group=None
 ):
 
     if C.MODE != "PAPER":
@@ -156,6 +164,57 @@ def evaluate_trade(
         + stop_distance * C.RISK_REWARD_RATIO
     )
 
+    if price_range_group is not None:
+
+        try:
+
+            if not is_valid_price(
+                price,
+                price_range_group
+            ):
+
+                return reject("Invalid entry tick")
+
+            entry = Decimal(str(price))
+
+            distance = max(
+                Decimal(str(atr))
+                * Decimal(str(C.ATR_MULTIPLIER)),
+                entry
+                * Decimal(str(C.MIN_STOP_RATIO))
+            )
+
+            stop = round_price(
+                entry - distance,
+                price_range_group,
+                "DOWN"
+            )
+
+            distance = entry - stop
+
+            target = round_price(
+                entry + distance
+                * Decimal(str(C.RISK_REWARD_RATIO)),
+                price_range_group,
+                "UP"
+            )
+
+            stop_price = float(stop)
+            target_price = float(target)
+            stop_distance = float(distance)
+            stop_ratio = stop_distance / price
+
+        except TickSizeError as error:
+
+            return reject(str(error))
+
+        if stop_ratio > C.MAX_STOP_RATIO:
+
+            return reject(
+                "Rounded stop distance too large"
+            )
+
+
     if stop_price <= 0:
 
         return reject("Invalid stop price")
@@ -237,3 +296,4 @@ def evaluate_trade(
     })
 
     return result
+
