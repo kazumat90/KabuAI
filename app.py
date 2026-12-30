@@ -447,12 +447,95 @@ def market_status_api():
     })
 
 
+
+from ai_manager import ai_manager, AIManagerError
+from ai_database import init_ai_db, get_latest_ai_run
+
+init_ai_db()
+
+
+@app.post("/api/ai/start")
+def start_ai_api():
+
+    if request.host != "127.0.0.1:8000":
+
+        return jsonify({
+            "success": False,
+            "message": "Invalid host"
+        }), 403
+
+    if request.headers.get("Origin") != \
+            "http://127.0.0.1:8000":
+
+        return jsonify({
+            "success": False,
+            "message": "Invalid origin"
+        }), 403
+
+    try:
+
+        state = ai_manager.start()
+
+        return jsonify({
+            "success": True,
+            "worker": state
+        }), 202
+
+    except AIManagerError as error:
+
+        return jsonify({
+            "success": False,
+            "message": str(error)
+        }), 409
+
+
+@app.get("/api/ai/status")
+def ai_status_api():
+
+    if request.host != "127.0.0.1:8000":
+
+        return jsonify({
+            "success": False,
+            "message": "Invalid host"
+        }), 403
+
+    pipeline = get_latest_pipeline()
+
+    return jsonify({
+        "success": True,
+        "latest_pipeline_id": (
+            pipeline["id"] if pipeline else None
+        ),
+        "latest_pipeline_status": (
+            pipeline["status"] if pipeline else None
+        ),
+        **ai_manager.status()
+    })
+
+
+@app.get("/api/ai/latest")
+def latest_ai_api():
+
+    if request.host != "127.0.0.1:8000":
+
+        return jsonify({
+            "success": False,
+            "message": "Invalid host"
+        }), 403
+
+    return jsonify({
+        "success": True,
+        "ai_run": get_latest_ai_run()
+    })
+
+
 if __name__ == "__main__":
     app.run(
         host="127.0.0.1",
         port=8000,
         debug=False
     )
+
 
 
 

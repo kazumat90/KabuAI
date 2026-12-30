@@ -18,6 +18,7 @@
         <button class="nav-item" data-page="ranking">ランキング</button>
         <button class="nav-item" data-page="analysis">銘柄分析</button>
         <button class="nav-item" data-page="candidates">購入候補</button>
+        <button class="nav-item" data-page="ai">AI分析</button>
         <button class="nav-item" data-page="logs">実行ログ</button>
         <button class="nav-item" data-page="settings">設定</button>
     </nav>
@@ -472,7 +473,98 @@
 </div>
     </section>
 
-    <section id="logs" class="page">
+    <section id="ai" class="page">
+
+    <div class="card">
+
+        <h3>AI銘柄分析</h3>
+
+        <p>
+            保存済みの購入候補をOllamaで比較分析します。
+            過去データ分析専用・実注文なし。
+        </p>
+
+        <button class="primary-button" id="ai-start">
+            AI分析開始
+        </button>
+
+        <div id="ai-message" class="connect-result">
+            状態確認中...
+        </div>
+
+        <div id="ai-loading" class="ai-loading" hidden>
+            <div class="ai-loading-bar"></div>
+        </div>
+
+        <p id="ai-source-warning" class="warning"></p>
+
+    </div>
+
+    <div class="metrics ai-metrics">
+
+        <div class="card">
+            <div class="label">BUY</div>
+            <div class="value ai-buy" id="ai-buy-count">-</div>
+        </div>
+
+        <div class="card">
+            <div class="label">WAIT</div>
+            <div class="value warning" id="ai-wait-count">-</div>
+        </div>
+
+        <div class="card">
+            <div class="label">SKIP</div>
+            <div class="value" id="ai-skip-count">-</div>
+        </div>
+
+        <div class="card">
+            <div class="label">処理時間</div>
+            <div class="value" id="ai-elapsed">-</div>
+        </div>
+
+    </div>
+
+    <div class="card">
+
+        <h3>分析情報</h3>
+
+        <div class="ai-meta">
+            <span>モデル</span>
+            <strong id="ai-model">-</strong>
+
+            <span>AI Run ID</span>
+            <strong id="ai-run-id">-</strong>
+
+            <span>Pipeline ID</span>
+            <strong id="ai-pipeline-id">-</strong>
+
+            <span>分析完了日時</span>
+            <strong id="ai-finished">-</strong>
+
+            <span>入力トークン</span>
+            <strong id="ai-input-tokens">-</strong>
+
+            <span>出力トークン</span>
+            <strong id="ai-output-tokens">-</strong>
+        </div>
+
+    </div>
+
+    <div class="card">
+
+        <h3>AI判断結果</h3>
+
+        <p>自己評価は利益が出る確率ではありません。</p>
+
+        <div id="ai-decisions" class="ai-decision-list">
+            分析結果がありません
+        </div>
+
+    </div>
+
+</section>
+
+<section id="logs" class="page">
         <div class="card">
 
     <h3>Morning Pipeline 実行管理</h3>
@@ -694,6 +786,7 @@
 <script src="{{ url_for('static', filename='js/app.js') }}"></script>
 </body>
 </html>
+
 
 
 

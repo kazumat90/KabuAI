@@ -1618,3 +1618,374 @@ setInterval(() => {
 
 }, 30000);
 
+
+/* AI analysis */
+
+let aiPolling = false;
+let aiSubmitting = false;
+
+function aiElement(tag, text, className) {
+
+    const element = document.createElement(tag);
+
+    if (text !== undefined && text !== null) {
+        element.textContent = String(text);
+    }
+
+    if (className) {
+        element.className = className;
+    }
+
+    return element;
+}
+
+function aiSet(id, value) {
+
+    document.getElementById(id).textContent =
+        value ?? "-";
+}
+
+function aiMoney(value) {
+
+    if (!Number.isFinite(value)) {
+        return "-";
+    }
+
+    return value.toLocaleString("ja-JP") + "円";
+}
+
+function createAIDecisionCard(stock) {
+
+    const decision = stock.decision.toLowerCase();
+
+    const card = aiElement(
+        "div", null,
+        "ai-decision-card " + decision
+    );
+
+    const header = aiElement(
+        "div", null, "ai-decision-header"
+    );
+
+    header.append(
+        aiElement(
+            "div",
+            stock.symbol + " " + stock.name,
+            "ai-decision-name"
+        ),
+        aiElement(
+            "span",
+            stock.decision,
+            "ai-verdict " + decision
+        )
+    );
+
+    card.append(header);
+
+    card.append(
+        aiElement("p", "株価：" + aiMoney(stock.price)),
+        aiElement(
+            "p",
+            "最低購入金額：" + aiMoney(stock.minimum_cost)
+        ),
+        aiElement(
+            "p",
+            "総合スコア：" + stock.total_score
+        ),
+        aiElement(
+            "p",
+            "AI自己評価：" + stock.confidence + " / 100"
+        )
+    );
+
+    const track = aiElement(
+        "div", null, "ai-confidence-track"
+    );
+
+    const fill = aiElement(
+        "div", null, "ai-confidence-fill"
+    );
+
+    fill.style.width = Math.max(
+        0, Math.min(100, stock.confidence)
+    ) + "%";
+
+    track.append(fill);
+    card.append(track);
+
+    card.append(
+        aiElement("strong", "判断根拠")
+    );
+
+    const reasons = aiElement(
+        "ul", null, "ai-reasons"
+    );
+
+    for (const reason of stock.reasons) {
+
+        reasons.append(
+            aiElement("li", reason)
+        );
+    }
+
+    card.append(reasons);
+
+    card.append(
+        aiElement(
+            "div",
+            "リスク管理：未評価 / 注文なし",
+            "ai-risk-note"
+        )
+    );
+
+    return card;
+}
+
+function renderAIStatus(data) {
+
+    const worker = data.worker || {};
+    const latest = data.latest;
+
+    const button = document.getElementById("ai-start");
+    const loading = document.getElementById("ai-loading");
+    const list = document.getElementById("ai-decisions");
+
+    const sourceReady =
+        data.latest_pipeline_status === "SUCCESS";
+
+    button.disabled =
+        Boolean(worker.running) ||
+        aiSubmitting ||
+        !sourceReady;
+
+    loading.hidden = !worker.running;
+
+    aiSet("ai-source-warning", "");
+
+    for (const id of [
+        "ai-buy-count",
+        "ai-wait-count",
+        "ai-skip-count",
+        "ai-elapsed",
+        "ai-model",
+        "ai-run-id",
+        "ai-pipeline-id",
+        "ai-finished",
+        "ai-input-tokens",
+        "ai-output-tokens"
+    ]) {
+        aiSet(id, "-");
+    }
+
+    list.replaceChildren();
+
+    if (worker.running) {
+
+        aiSet("ai-message", "AI分析実行中...");
+
+        list.append(
+            aiElement("p", "新しい分析結果を待っています")
+        );
+
+        return;
+    }
+
+    if (worker.error) {
+
+        aiSet(
+            "ai-message",
+            "AI分析失敗：" + worker.error
+        );
+
+        return;
+    }
+
+    if (!latest) {
+
+        aiSet("ai-message", "AI分析未実行");
+        return;
+    }
+
+    aiSet("ai-model", latest.model);
+    aiSet("ai-run-id", latest.id);
+    aiSet("ai-pipeline-id", latest.pipeline_id);
+    aiSet("ai-finished", latest.finished_at);
+
+    if (latest.status === "RUNNING") {
+
+        aiSet(
+            "ai-message",
+            "実行記録あり：外部実行中または中断の可能性"
+        );
+
+        return;
+    }
+
+    if (latest.status !== "SUCCESS") {
+
+        aiSet(
+            "ai-message",
+            "分析失敗：" + (latest.error || "Unknown error")
+        );
+
+        return;
+    }
+
+    const result = latest.result;
+
+    if (!result) {
+
+        aiSet("ai-message", "分析結果がありません");
+        return;
+    }
+
+    aiSet(
+        "ai-message",
+        "分析完了：過去データ分析結果"
+    );
+
+    if (
+        latest.pipeline_id !== data.latest_pipeline_id ||
+        !sourceReady
+    ) {
+
+        aiSet(
+            "ai-source-warning",
+            "最新パイプラインと一致しない過去の分析結果です。"
+        );
+    }
+
+    aiSet("ai-buy-count", result.buy_count);
+    aiSet("ai-wait-count", result.wait_count);
+    aiSet("ai-skip-count", result.skip_count);
+
+    aiSet(
+        "ai-elapsed",
+        Number(result.elapsed_seconds).toFixed(1) + "秒"
+    );
+
+    aiSet("ai-input-tokens", result.input_tokens);
+    aiSet("ai-output-tokens", result.output_tokens);
+
+    for (const stock of result.decisions) {
+
+        list.append(
+            createAIDecisionCard(stock)
+        );
+    }
+
+    if (result.decisions.length === 0) {
+
+        list.append(
+            aiElement("p", "分析対象銘柄なし")
+        );
+    }
+}
+
+async function refreshAIStatus() {
+
+    if (aiPolling) return;
+
+    aiPolling = true;
+
+    try {
+
+        const response = await fetch(
+            "/api/ai/status",
+            {cache: "no-store"}
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+
+            throw new Error(
+                data.message || "Status request failed"
+            );
+        }
+
+        renderAIStatus(data);
+
+    } catch (error) {
+
+        aiSet(
+            "ai-message",
+            "状態取得失敗：" + error.message
+        );
+
+        document.getElementById("ai-start").disabled = true;
+
+    } finally {
+
+        aiPolling = false;
+    }
+}
+
+async function startAIAnalysis() {
+
+    if (aiSubmitting) return;
+
+    if (!window.confirm(
+        "保存済み購入候補のAI分析を開始しますか？"
+    )) return;
+
+    aiSubmitting = true;
+
+    document.getElementById("ai-start").disabled = true;
+
+    aiSet("ai-message", "AI分析開始要求中...");
+
+    try {
+
+        const response = await fetch(
+            "/api/ai/start",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({})
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+
+            throw new Error(
+                data.message || "AI start failed"
+            );
+        }
+
+        aiSet("ai-message", "AI分析実行中...");
+
+    } catch (error) {
+
+        aiSet(
+            "ai-message",
+            "開始失敗：" + error.message
+        );
+
+    } finally {
+
+        aiSubmitting = false;
+    }
+}
+
+document.getElementById("ai-start")
+    .addEventListener("click", startAIAnalysis);
+
+document.querySelector('[data-page="ai"]')
+    .addEventListener("click", refreshAIStatus);
+
+setInterval(() => {
+
+    if (
+        document.getElementById("ai")
+            .classList.contains("active")
+    ) {
+        refreshAIStatus();
+    }
+
+}, 3000);
+
