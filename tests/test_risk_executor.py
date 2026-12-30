@@ -1,4 +1,4 @@
-﻿import json
+import json
 import tempfile
 import unittest
 
@@ -262,6 +262,44 @@ class RiskExecutorTests(unittest.TestCase):
             first["risk_run_id"],
             second["risk_run_id"]
         )
+
+
+    def test_duplicate_market_reservation(self):
+
+        import sqlite3
+
+        from risk_database import (
+            init_risk_db,
+            start_risk_run,
+            fail_risk_run
+        )
+
+        self.seed()
+
+        init_risk_db()
+
+        first = start_risk_run(
+            1, 1, "MARKET", 500000, {}
+        )
+
+        fail_risk_run(
+            first,
+            "Synthetic failure"
+        )
+
+        with self.assertRaises(
+            sqlite3.IntegrityError
+        ):
+
+            start_risk_run(
+                1, 1, "MARKET", 500000, {}
+            )
+
+        review = start_risk_run(
+            1, 1, "REVIEW", 500000, {}
+        )
+
+        self.assertNotEqual(first, review)
 
 
 if __name__ == "__main__":

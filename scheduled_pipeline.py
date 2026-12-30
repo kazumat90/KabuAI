@@ -11,6 +11,7 @@ from database import connect_db, now
 from pipeline_lock import pipeline_lock
 from live_pipeline import run_live
 from ai_analyzer import run_ai_analysis
+from risk_executor import run_risk_market
 
 
 def init_schedule_db():
@@ -35,19 +36,18 @@ def init_schedule_db():
             )
         }
 
-        if "ai_run_id" not in columns:
+        for name, data_type in (
+            ("ai_run_id", "INTEGER"),
+            ("risk_run_id", "INTEGER"),
+            ("stage", "TEXT")
+        ):
 
-            conn.execute("""
-                ALTER TABLE scheduled_runs
-                ADD COLUMN ai_run_id INTEGER
-            """)
+            if name not in columns:
 
-        if "stage" not in columns:
-
-            conn.execute("""
-                ALTER TABLE scheduled_runs
-                ADD COLUMN stage TEXT
-            """)
+                conn.execute(
+                    "ALTER TABLE scheduled_runs "
+                    f"ADD COLUMN {name} {data_type}"
+                )
 
 
 def reserve_day(trading_date):
@@ -76,21 +76,31 @@ def reserve_day(trading_date):
 def update_stage(
     trading_date,
     stage,
-    pipeline_id=None
+    pipeline_id=None,
+    ai_run_id=None
 ):
 
     with connect_db() as conn:
 
-        conn.execute("""
+        cursor = conn.execute("""
             UPDATE scheduled_runs
             SET stage = ?,
-                pipeline_id = ?
+                pipeline_id = ?,
+                ai_run_id = ?
             WHERE trading_date = ?
+              AND status = 'RUNNING'
         """, (
             stage,
             pipeline_id,
+            ai_run_id,
             trading_date
         ))
+
+        if cursor.rowcount != 1:
+
+            raise RuntimeError(
+                "Invalid scheduled run state"
+            )
 
 
 def finish_day(
@@ -99,29 +109,110 @@ def finish_day(
     pipeline_id=None,
     ai_run_id=None,
     stage="FINISH",
-    error=None
+    error=None,
+    risk_run_id=None
 ):
 
     with connect_db() as conn:
 
-        conn.execute("""
+        cursor = conn.execute("""
             UPDATE scheduled_runs
             SET finished_at = ?,
                 status = ?,
                 pipeline_id = ?,
                 ai_run_id = ?,
+                risk_run_id = ?,
                 stage = ?,
                 error = ?
             WHERE trading_date = ?
+              AND status = 'RUNNING'
         """, (
             now(),
             status,
             pipeline_id,
             ai_run_id,
+            risk_run_id,
             stage,
             error,
             trading_date
         ))
+
+        if cursor.rowcount != 1:
+
+            raise RuntimeError(
+                "Invalid scheduled run state"
+            )
+
+
+def validate_risk_result(
+    result,
+    pipeline_id,
+    ai_run_id,
+    buy_count
+):
+
+    if (
+        result["pipeline_id"] != pipeline_id
+        or result["ai_run_id"] != ai_run_id
+        or result["mode"] != "MARKET"
+    ):
+
+        raise RuntimeError(
+            "Risk source mismatch"
+        )
+
+    if (
+        result["buy_count"] != buy_count
+        or len(result["items"]) != buy_count
+        or (
+            result["approved_count"]
+            + result["rejected_count"]
+        ) != buy_count
+    ):
+
+        raise RuntimeError(
+            "Risk candidate count mismatch"
+        )
+
+    if result["order_allowed"] is not False:
+
+        raise RuntimeError(
+            "Order permission violation"
+        )
+
+    approved = 0
+    rejected = 0
+
+    for item in result["items"]:
+
+        if item["order_allowed"] is not False:
+
+            raise RuntimeError(
+                "Item order permission violation"
+            )
+
+        if item["status"] == "APPROVED":
+
+            approved += 1
+
+        elif item["status"] == "REJECTED":
+
+            rejected += 1
+
+        else:
+
+            raise RuntimeError(
+                "Invalid risk item status"
+            )
+
+    if (
+        approved != result["approved_count"]
+        or rejected != result["rejected_count"]
+    ):
+
+        raise RuntimeError(
+            "Risk result count mismatch"
+        )
 
 
 def run_scheduled(execute=False):
@@ -169,6 +260,8 @@ def run_scheduled(execute=False):
 
         pipeline_id = None
         ai_run_id = None
+        risk_run_id = None
+
         stage = "MARKET"
 
         try:
@@ -219,24 +312,88 @@ def run_scheduled(execute=False):
                     "AI pipeline mismatch"
                 )
 
-            if ai_result["candidate_count"] != result["candidate_count"]:
+            if (
+                ai_result["candidate_count"]
+                != result["candidate_count"]
+            ):
 
                 raise RuntimeError(
                     "AI candidate count mismatch"
                 )
 
+            stage = "RISK"
+
+            update_stage(
+                trading_date,
+                stage,
+                pipeline_id,
+                ai_run_id
+            )
+
+            if not is_morning_window(japan_time()):
+
+                raise RuntimeError(
+                    "Outside risk execution window"
+                )
+
+            print(
+                "[SCHEDULE] Risk evaluation",
+                flush=True
+            )
+
+            risk_result = run_risk_market(
+                ai_run_id=ai_run_id
+            )
+
+            risk_run_id = risk_result["risk_run_id"]
+
+            validate_risk_result(
+                risk_result,
+                pipeline_id,
+                ai_run_id,
+                ai_result["buy_count"]
+            )
+
             finish_day(
                 trading_date,
                 "SUCCESS",
                 pipeline_id=pipeline_id,
-                ai_run_id=ai_run_id
+                ai_run_id=ai_run_id,
+                risk_run_id=risk_run_id
             )
 
             print("[SUCCESS] Pipeline:", pipeline_id)
             print("[SUCCESS] AI Run:", ai_run_id)
+            print("[SUCCESS] Risk Run:", risk_run_id)
+
             print("[SUCCESS] BUY:", ai_result["buy_count"])
             print("[SUCCESS] WAIT:", ai_result["wait_count"])
             print("[SUCCESS] SKIP:", ai_result["skip_count"])
+
+            print(
+                "[SUCCESS] Approved:",
+                risk_result["approved_count"]
+            )
+
+            print(
+                "[SUCCESS] Rejected:",
+                risk_result["rejected_count"]
+            )
+
+            print(
+                "[SUCCESS] Investment:",
+                risk_result["total_investment"]
+            )
+
+            print(
+                "[SUCCESS] Remaining cash:",
+                risk_result["remaining_cash"]
+            )
+
+            print(
+                "[SUCCESS] Estimated risk:",
+                risk_result["total_estimated_risk"]
+            )
 
             print("[SUCCESS] No orders submitted")
 
@@ -249,6 +406,7 @@ def run_scheduled(execute=False):
                 "FAILED",
                 pipeline_id=pipeline_id,
                 ai_run_id=ai_run_id,
+                risk_run_id=risk_run_id,
                 stage=stage,
                 error=str(error)
             )

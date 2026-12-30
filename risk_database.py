@@ -1,4 +1,4 @@
-﻿import json
+import json
 
 from database import connect_db, now
 
@@ -58,6 +58,12 @@ def init_risk_db():
                 FOREIGN KEY (risk_run_id)
                     REFERENCES risk_runs(id)
             );
+
+            CREATE UNIQUE INDEX IF NOT EXISTS
+                idx_risk_market_once
+            ON risk_runs(ai_run_id)
+            WHERE mode = 'MARKET';
+
 
             CREATE INDEX IF NOT EXISTS idx_risk_ai
                 ON risk_runs(ai_run_id);
