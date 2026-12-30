@@ -1,4 +1,4 @@
-﻿import argparse
+import argparse
 import json
 
 from decimal import Decimal
@@ -352,4 +352,3 @@ if __name__ == "__main__":
     ))
 
     print("Historical review only. No orders.")
-

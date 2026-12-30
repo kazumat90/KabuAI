@@ -529,12 +529,108 @@ def latest_ai_api():
     })
 
 
+from risk_database import (
+    init_risk_db,
+    get_latest_risk_run
+)
+
+from risk_executor import get_settings
+from database import connect_db
+
+init_risk_db()
+
+
+@app.get("/api/risk/latest")
+def latest_risk_api():
+
+    if request.host != "127.0.0.1:8000":
+
+        return jsonify({
+            "success": False,
+            "message": "Invalid host"
+        }), 403
+
+    risk = get_latest_risk_run()
+    ai = get_latest_ai_run()
+    pipeline = get_latest_pipeline()
+
+    return jsonify({
+        "success": True,
+        "risk_run": risk,
+        "latest_ai_run_id": (
+            ai["id"] if ai else None
+        ),
+        "latest_ai_status": (
+            ai["status"] if ai else None
+        ),
+        "latest_pipeline_id": (
+            pipeline["id"] if pipeline else None
+        ),
+        "latest_pipeline_status": (
+            pipeline["status"] if pipeline else None
+        )
+    })
+
+
+@app.get("/api/risk/settings")
+def risk_settings_api():
+
+    if request.host != "127.0.0.1:8000":
+
+        return jsonify({
+            "success": False,
+            "message": "Invalid host"
+        }), 403
+
+    return jsonify({
+        "success": True,
+        "settings": get_settings()
+    })
+
+
+@app.get("/api/risk/history")
+def risk_history_api():
+
+    if request.host != "127.0.0.1:8000":
+
+        return jsonify({
+            "success": False,
+            "message": "Invalid host"
+        }), 403
+
+    with connect_db() as conn:
+
+        rows = conn.execute("""
+            SELECT
+                id,
+                pipeline_id,
+                ai_run_id,
+                mode,
+                started_at,
+                finished_at,
+                status,
+                approved_count,
+                rejected_count,
+                total_investment,
+                total_estimated_risk
+            FROM risk_runs
+            ORDER BY id DESC
+            LIMIT 20
+        """).fetchall()
+
+    return jsonify({
+        "success": True,
+        "runs": [dict(row) for row in rows]
+    })
+
+
 if __name__ == "__main__":
     app.run(
         host="127.0.0.1",
         port=8000,
         debug=False
     )
+
 
 
 

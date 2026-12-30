@@ -19,6 +19,7 @@
         <button class="nav-item" data-page="analysis">銘柄分析</button>
         <button class="nav-item" data-page="candidates">購入候補</button>
         <button class="nav-item" data-page="ai">AI分析</button>
+        <button class="nav-item" data-page="risk">リスク管理</button>
         <button class="nav-item" data-page="logs">実行ログ</button>
         <button class="nav-item" data-page="settings">設定</button>
     </nav>
@@ -564,6 +565,110 @@
 
 </section>
 
+<section id="risk" class="page">
+
+    <div class="risk-toolbar">
+        <h2>リスク管理</h2>
+
+        <button id="risk-refresh" class="risk-button">
+            結果を更新
+        </button>
+    </div>
+
+    <div id="risk-message" class="risk-notice">
+        評価結果を読み込んでください。
+    </div>
+
+    <div id="risk-source" class="risk-source"></div>
+
+    <div class="risk-metrics">
+
+        <div class="risk-panel">
+            <span>運用資金</span>
+            <strong id="risk-capital">--</strong>
+        </div>
+
+        <div class="risk-panel">
+            <span>投資予定額</span>
+            <strong id="risk-investment">--</strong>
+        </div>
+
+        <div class="risk-panel">
+            <span>残金</span>
+            <strong id="risk-cash">--</strong>
+        </div>
+
+        <div class="risk-panel">
+            <span>想定損失</span>
+            <strong id="risk-loss">--</strong>
+        </div>
+
+        <div class="risk-panel">
+            <span>承認銘柄数</span>
+            <strong id="risk-approved">--</strong>
+        </div>
+
+        <div class="risk-panel">
+            <span>拒否銘柄数</span>
+            <strong id="risk-rejected">--</strong>
+        </div>
+
+    </div>
+
+    <div class="risk-panel">
+
+        <div class="risk-toolbar">
+            <span>資金使用率</span>
+            <strong id="risk-usage">--</strong>
+        </div>
+
+        <div class="risk-bar">
+            <div id="risk-bar-fill"></div>
+        </div>
+
+    </div>
+
+    <h3>銘柄別リスク評価</h3>
+
+    <div id="risk-items" class="risk-items"></div>
+
+    <h3>リスク管理設定</h3>
+
+    <div id="risk-settings" class="risk-settings"></div>
+
+    <h3>実行履歴</h3>
+
+    <div class="risk-table-wrap">
+
+        <table class="risk-table">
+
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>AI ID</th>
+                    <th>モード</th>
+                    <th>日時</th>
+                    <th>状態</th>
+                    <th>承認</th>
+                    <th>拒否</th>
+                    <th>投資額</th>
+                    <th>想定損失</th>
+                </tr>
+            </thead>
+
+            <tbody id="risk-history"></tbody>
+
+        </table>
+
+    </div>
+
+    <p class="risk-notice">
+        PAPER専用。評価結果は購入計画であり、
+        実注文・仮想注文は発行されません。
+    </p>
+
+</section>
+
 <section id="logs" class="page">
         <div class="card">
 
@@ -786,6 +891,7 @@
 <script src="{{ url_for('static', filename='js/app.js') }}"></script>
 </body>
 </html>
+
 
 
 

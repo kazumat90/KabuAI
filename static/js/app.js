@@ -1989,3 +1989,521 @@ setInterval(() => {
 
 }, 3000);
 
+
+/* Risk management dashboard */
+
+let riskLoading = false;
+
+function riskElement(tag, value, className) {
+
+    const element = document.createElement(tag);
+
+    if (value !== undefined && value !== null) {
+        element.textContent = String(value);
+    }
+
+    if (className) {
+        element.className = className;
+    }
+
+    return element;
+}
+
+function riskSet(id, value) {
+    document.getElementById(id).textContent = value;
+}
+
+function riskNumber(value, digits = 0) {
+
+    if (
+        typeof value !== "number" ||
+        !Number.isFinite(value)
+    ) {
+        return "--";
+    }
+
+    return value.toLocaleString("ja-JP", {
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits
+    });
+}
+
+function riskMoney(value, digits = 0) {
+
+    const formatted = riskNumber(value, digits);
+
+    return formatted === "--"
+        ? formatted
+        : formatted + "円";
+}
+
+function riskDetail(label, value) {
+
+    const row = riskElement(
+        "div", null, "risk-detail-row"
+    );
+
+    row.append(
+        riskElement("span", label),
+        riskElement("strong", value)
+    );
+
+    return row;
+}
+
+function createRiskCard(item) {
+
+    const card = riskElement(
+        "div", null, "risk-stock-card"
+    );
+
+    const header = riskElement(
+        "div", null, "risk-toolbar"
+    );
+
+    const approved = item.status === "APPROVED";
+
+    header.append(
+        riskElement(
+            "div",
+            item.symbol + " " + item.name,
+            "risk-stock-title"
+        ),
+        riskElement(
+            "span",
+            item.status,
+            "risk-badge " + (
+                approved
+                    ? "risk-approved"
+                    : "risk-rejected"
+            )
+        )
+    );
+
+    card.append(header);
+
+    if (approved) {
+
+        const details = [
+            ["購入数量",
+                riskNumber(item.quantity) + "株"],
+            ["購入価格",
+                riskMoney(item.entry_price, 2)],
+            ["購入金額",
+                riskMoney(item.investment)],
+            ["損切り価格",
+                riskMoney(item.stop_price, 2)],
+            ["利確価格",
+                riskMoney(item.target_price, 2)],
+            ["ATR",
+                riskNumber(item.atr, 4)],
+            ["想定損失",
+                riskMoney(item.estimated_loss, 2)],
+            ["想定利益",
+                riskMoney(item.estimated_profit, 2)],
+            ["リスクリワード",
+                "1 : " + riskNumber(
+                    item.risk_reward_ratio, 2
+                )],
+            ["AI判断信頼度",
+                riskNumber(item.confidence) + "%"]
+        ];
+
+        for (const [label, value] of details) {
+            card.append(riskDetail(label, value));
+        }
+    }
+
+    if (item.market) {
+
+        card.append(
+            riskDetail(
+                "最良買気配",
+                riskMoney(item.market.bid, 2)
+            ),
+            riskDetail(
+                "最良売気配",
+                riskMoney(item.market.ask, 2)
+            ),
+            riskDetail(
+                "スプレッド",
+                riskNumber(
+                    item.market.spread_ratio * 100,
+                    4
+                ) + "%"
+            ),
+            riskDetail(
+                "評価日時",
+                item.market.checked_at || "--"
+            )
+        );
+    }
+
+    const reasons = riskElement(
+        "div", null, "risk-reasons"
+    );
+
+    for (const reason of item.reasons || []) {
+        reasons.append(
+            riskElement("div", reason)
+        );
+    }
+
+    card.append(reasons);
+
+    card.append(
+        riskDetail(
+            "注文許可",
+            item.order_allowed === false
+                ? "禁止"
+                : "異常：確認が必要"
+        )
+    );
+
+    return card;
+}
+
+function clearRiskResult() {
+
+    for (const id of [
+        "risk-capital",
+        "risk-investment",
+        "risk-cash",
+        "risk-loss",
+        "risk-approved",
+        "risk-rejected",
+        "risk-usage"
+    ]) {
+        riskSet(id, "--");
+    }
+
+    riskSet("risk-source", "");
+
+    document.getElementById(
+        "risk-bar-fill"
+    ).style.width = "0%";
+
+    document.getElementById(
+        "risk-items"
+    ).replaceChildren();
+}
+
+function renderRiskResult(data) {
+
+    clearRiskResult();
+
+    const run = data.risk_run;
+
+    if (!run) {
+
+        riskSet(
+            "risk-message",
+            "リスク評価結果がありません。"
+        );
+
+        return;
+    }
+
+    riskSet(
+        "risk-source",
+        `Risk #${run.id} / AI #${run.ai_run_id}` +
+        ` / Pipeline #${run.pipeline_id}` +
+        ` / ${run.finished_at || run.started_at}`
+    );
+
+    if (
+        run.status !== "SUCCESS" ||
+        !run.result
+    ) {
+
+        riskSet(
+            "risk-message",
+            `実行状態：${run.status}` +
+            (run.error ? ` / ${run.error}` : "")
+        );
+
+        return;
+    }
+
+    const result = run.result;
+
+    const stale = (
+        run.ai_run_id !== data.latest_ai_run_id ||
+        run.pipeline_id !== data.latest_pipeline_id ||
+        data.latest_ai_status !== "SUCCESS" ||
+        data.latest_pipeline_status !== "SUCCESS"
+    );
+
+    let message = run.mode === "REVIEW"
+        ? "REVIEW：過去データによる評価です。"
+        : "MARKET：取得時点の市場データによる評価です。";
+
+    if (stale) {
+        message += " 最新のAI・市場分析結果とは一致しません。";
+    }
+
+    message += " 現在の注文許可を示すものではありません。";
+
+    riskSet("risk-message", message);
+
+    riskSet(
+        "risk-capital",
+        riskMoney(result.initial_capital)
+    );
+
+    riskSet(
+        "risk-investment",
+        riskMoney(result.total_investment)
+    );
+
+    riskSet(
+        "risk-cash",
+        riskMoney(result.remaining_cash)
+    );
+
+    riskSet(
+        "risk-loss",
+        riskMoney(result.total_estimated_risk, 2)
+    );
+
+    riskSet(
+        "risk-approved",
+        riskNumber(result.approved_count)
+    );
+
+    riskSet(
+        "risk-rejected",
+        riskNumber(result.rejected_count)
+    );
+
+    const usage = result.initial_capital > 0
+        ? result.total_investment /
+          result.initial_capital * 100
+        : 0;
+
+    riskSet(
+        "risk-usage",
+        riskNumber(usage, 2) + "%"
+    );
+
+    document.getElementById(
+        "risk-bar-fill"
+    ).style.width = (
+        Math.min(100, Math.max(0, usage)) + "%"
+    );
+
+    const container = document.getElementById(
+        "risk-items"
+    );
+
+    for (const item of result.items || []) {
+        container.append(createRiskCard(item));
+    }
+
+    if (!result.items || !result.items.length) {
+
+        container.append(
+            riskElement(
+                "div",
+                "評価対象となるBUY銘柄はありません。",
+                "risk-panel"
+            )
+        );
+    }
+}
+
+function renderRiskSettings(settings) {
+
+    const container = document.getElementById(
+        "risk-settings"
+    );
+
+    container.replaceChildren();
+
+    const rows = [
+        ["初期運用資金",
+            riskMoney(settings.INITIAL_CAPITAL)],
+        ["1銘柄の投資上限",
+            riskNumber(
+                settings.MAX_POSITION_RATIO * 100, 1
+            ) + "%"],
+        ["全体の投資上限",
+            riskNumber(
+                settings.MAX_EXPOSURE_RATIO * 100, 1
+            ) + "%"],
+        ["1取引の許容損失",
+            riskNumber(
+                settings.MAX_TRADE_RISK_RATIO * 100, 1
+            ) + "%"],
+        ["1日の許容損失",
+            riskNumber(
+                settings.MAX_DAILY_RISK_RATIO * 100, 1
+            ) + "%"],
+        ["最大保有数",
+            riskNumber(settings.MAX_POSITIONS) + "銘柄"],
+        ["ATR倍率",
+            riskNumber(settings.ATR_MULTIPLIER, 1)],
+        ["リスクリワード",
+            "1 : " + riskNumber(
+                settings.RISK_REWARD_RATIO, 1
+            )],
+        ["最低AI信頼度",
+            riskNumber(settings.MIN_AI_CONFIDENCE) + "%"],
+        ["最大スプレッド",
+            riskNumber(
+                settings.MAX_SPREAD_RATIO * 100, 2
+            ) + "%"],
+        ["最大価格変動",
+            riskNumber(
+                settings.MAX_PRICE_CHANGE_RATIO * 100, 2
+            ) + "%"],
+        ["最大株価経過時間",
+            riskNumber(
+                settings.MAX_QUOTE_AGE_SECONDS
+            ) + "秒"]
+    ];
+
+    for (const [label, value] of rows) {
+
+        const panel = riskElement(
+            "div", null, "risk-panel"
+        );
+
+        panel.append(
+            riskDetail(label, value)
+        );
+
+        container.append(panel);
+    }
+}
+
+function renderRiskHistory(runs) {
+
+    const body = document.getElementById(
+        "risk-history"
+    );
+
+    body.replaceChildren();
+
+    for (const run of runs) {
+
+        const row = document.createElement("tr");
+
+        const values = [
+            run.id,
+            run.ai_run_id,
+            run.mode,
+            run.finished_at || run.started_at,
+            run.status,
+            run.approved_count,
+            run.rejected_count,
+            riskMoney(run.total_investment),
+            riskMoney(run.total_estimated_risk, 2)
+        ];
+
+        for (const value of values) {
+            row.append(riskElement("td", value));
+        }
+
+        body.append(row);
+    }
+}
+
+async function riskFetch(url) {
+
+    const response = await fetch(url, {
+        cache: "no-store"
+    });
+
+    if (!response.ok) {
+        throw new Error(
+            "HTTP " + response.status
+        );
+    }
+
+    const data = await response.json();
+
+    if (!data.success) {
+        throw new Error(
+            data.message || "取得失敗"
+        );
+    }
+
+    return data;
+}
+
+async function refreshRiskDashboard() {
+
+    if (riskLoading) return;
+
+    riskLoading = true;
+
+    const button = document.getElementById(
+        "risk-refresh"
+    );
+
+    button.disabled = true;
+
+    try {
+
+        const [latest, settings, history] =
+            await Promise.all([
+                riskFetch("/api/risk/latest"),
+                riskFetch("/api/risk/settings"),
+                riskFetch("/api/risk/history")
+            ]);
+
+        renderRiskResult(latest);
+
+        renderRiskSettings(settings.settings);
+
+        renderRiskHistory(history.runs);
+
+    } catch (error) {
+
+        clearRiskResult();
+
+        document.getElementById(
+            "risk-settings"
+        ).replaceChildren();
+
+        document.getElementById(
+            "risk-history"
+        ).replaceChildren();
+
+        riskSet(
+            "risk-message",
+            "取得失敗：" + error.message
+        );
+
+    } finally {
+
+        riskLoading = false;
+
+        button.disabled = false;
+    }
+}
+
+document.querySelector('[data-page="risk"]')
+    .addEventListener(
+        "click",
+        refreshRiskDashboard
+    );
+
+document.getElementById("risk-refresh")
+    .addEventListener(
+        "click",
+        refreshRiskDashboard
+    );
+
+setInterval(() => {
+
+    if (
+        document.getElementById("risk")
+            .classList.contains("active")
+    ) {
+        refreshRiskDashboard();
+    }
+
+}, 5000);
+
