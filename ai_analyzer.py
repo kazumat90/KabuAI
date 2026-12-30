@@ -369,7 +369,7 @@ def request_analysis(candidates):
 
 
 @exclusive_operation
-def run_ai_analysis():
+def run_ai_analysis(expected_pipeline_id=None):
 
     if AIConfig.MODE != "PAPER":
 
@@ -387,6 +387,21 @@ def run_ai_analysis():
         raise AIAnalysisError(
             "No successful pipeline"
         )
+
+    if expected_pipeline_id is not None:
+
+        if pipeline["id"] != expected_pipeline_id:
+
+            raise AIAnalysisError(
+                "Pipeline ID mismatch"
+            )
+
+        if pipeline["result"].get("execution_mode") != "LIVE":
+
+            raise AIAnalysisError(
+                "LIVE pipeline required"
+            )
+
 
     candidates = prepare_candidates(
         pipeline["result"]["candidates"]
@@ -496,3 +511,4 @@ if __name__ == "__main__":
         ensure_ascii=False,
         indent=2
     ))
+
