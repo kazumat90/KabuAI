@@ -351,6 +351,297 @@ class PaperOrderTests(unittest.TestCase):
         self.assertEqual(get_orders(), [])
 
 
+    def test_activate_order(self):
+
+        from paper_order_execution import activate_order
+
+        result = create_order_plans(1)
+        order_id = result["orders"][0]["order_id"]
+
+        result = activate_order(order_id)
+
+        self.assertEqual(result["status"], "PENDING")
+        self.assertEqual(result["cash_balance"], 500000)
+        self.assertEqual(result["available_cash"], 247150)
+        self.assertEqual(result["order_reserved_cash"], 252850)
+        self.assertEqual(result["account_reserved_cash"], 252850)
+        self.assertFalse(result["order_allowed"])
+        self.assertEqual(len(get_ledger()), 1)
+
+
+    def test_duplicate_activation(self):
+
+        from paper_order_execution import activate_order
+
+        create_order_plans(1)
+        activate_order(1)
+
+        with self.assertRaises(PaperOrderError):
+
+            activate_order(1)
+
+        self.assertEqual(
+            get_account()["reserved_cash"],
+            252850
+        )
+
+
+    def test_cancel_pending(self):
+
+        from paper_order_execution import (
+            activate_order,
+            cancel_order
+        )
+
+        create_order_plans(1)
+        activate_order(1)
+
+        result = cancel_order(1)
+
+        self.assertEqual(result["status"], "CANCELLED")
+        self.assertEqual(result["available_cash"], 500000)
+        self.assertEqual(result["account_reserved_cash"], 0)
+        self.assertEqual(result["order_reserved_cash"], 0)
+        self.assertEqual(len(get_ledger()), 1)
+
+
+    def test_cancel_created(self):
+
+        from paper_order_execution import cancel_order
+
+        create_order_plans(1)
+
+        result = cancel_order(1)
+
+        self.assertEqual(result["status"], "CANCELLED")
+        self.assertEqual(result["available_cash"], 500000)
+
+
+    def test_duplicate_cancellation(self):
+
+        from paper_order_execution import (
+            activate_order,
+            cancel_order
+        )
+
+        create_order_plans(1)
+        activate_order(1)
+        cancel_order(1)
+
+        with self.assertRaises(PaperOrderError):
+
+            cancel_order(1)
+
+        self.assertEqual(
+            get_account()["reserved_cash"], 0
+        )
+
+
+    def test_activate_cancelled(self):
+
+        from paper_order_execution import (
+            activate_order,
+            cancel_order
+        )
+
+        create_order_plans(1)
+        cancel_order(1)
+
+        with self.assertRaises(PaperOrderError):
+
+            activate_order(1)
+
+
+    def test_activation_insufficient_cash(self):
+
+        from paper_order_execution import activate_order
+
+        create_order_plans(1)
+
+        with database.connect_db() as conn:
+
+            conn.execute("""
+                UPDATE paper_accounts
+                SET cash_balance = 20000000
+            """)
+
+            conn.execute("""
+                INSERT INTO paper_ledger (
+                    account_id,
+                    event_type,
+                    event_key,
+                    cash_delta,
+                    balance_after,
+                    created_at
+                )
+                VALUES (
+                    1, 'TEST', 'TEST:DEBIT',
+                    -30000000, 20000000, ?
+                )
+            """, (database.now(),))
+
+        result = activate_order(1)
+
+        self.assertEqual(result["status"], "REJECTED")
+        self.assertEqual(result["available_cash"], 200000)
+        self.assertEqual(result["account_reserved_cash"], 0)
+
+
+    def test_activation_source_changed(self):
+
+        from paper_order_execution import activate_order
+
+        create_order_plans(1)
+
+        with database.connect_db() as conn:
+
+            conn.execute("""
+                UPDATE risk_runs
+                SET status = 'FAILED'
+            """)
+
+        with self.assertRaises(PaperOrderError):
+
+            activate_order(1)
+
+        self.assertEqual(get_orders()[0]["status"], "CREATED")
+        self.assertEqual(get_account()["reserved_cash"], 0)
+
+
+    def test_activation_stale_source(self):
+
+        from paper_order_execution import activate_order
+        from market_validator import MarketValidationError
+
+        create_order_plans(1)
+
+        with database.connect_db() as conn:
+
+            conn.execute("""
+                UPDATE risk_runs
+                SET finished_at =
+                    '2026-12-30T09:30:00+09:00'
+            """)
+
+        with self.assertRaises(MarketValidationError):
+
+            activate_order(1)
+
+        self.assertEqual(get_account()["reserved_cash"], 0)
+
+
+    def test_reservation_mismatch(self):
+
+        from paper_order_execution import (
+            check_order_integrity
+        )
+
+        create_order_plans(1)
+
+        with database.connect_db() as conn:
+
+            conn.execute("""
+                UPDATE paper_accounts
+                SET reserved_cash = 10000
+            """)
+
+        with self.assertRaises(PaperOrderError):
+
+            check_order_integrity()
+
+
+    def test_activation_rollback(self):
+
+        from paper_order_execution import activate_order
+
+        create_order_plans(1)
+
+        with patch(
+            "paper_order_execution.transition",
+            side_effect=RuntimeError("Synthetic failure")
+        ):
+
+            with self.assertRaises(RuntimeError):
+
+                activate_order(1)
+
+        self.assertEqual(get_orders()[0]["status"], "CREATED")
+        self.assertEqual(get_account()["reserved_cash"], 0)
+        self.assertEqual(len(get_ledger()), 1)
+
+
+    def test_cancel_rollback(self):
+
+        from paper_order_execution import (
+            activate_order,
+            cancel_order
+        )
+
+        create_order_plans(1)
+        activate_order(1)
+
+        with patch(
+            "paper_order_execution.transition",
+            side_effect=RuntimeError("Synthetic failure")
+        ):
+
+            with self.assertRaises(RuntimeError):
+
+                cancel_order(1)
+
+        self.assertEqual(get_orders()[0]["status"], "PENDING")
+        self.assertEqual(
+            get_account()["reserved_cash"],
+            252850
+        )
+
+
+    def test_transition_events(self):
+
+        from paper_order_execution import (
+            activate_order,
+            cancel_order
+        )
+
+        create_order_plans(1)
+        activate_order(1)
+        cancel_order(1)
+
+        with database.connect_db() as conn:
+
+            rows = conn.execute("""
+                SELECT new_status
+                FROM paper_order_events
+                ORDER BY id
+            """).fetchall()
+
+        self.assertEqual(
+            [row["new_status"] for row in rows],
+            ["CREATED", "PENDING", "CANCELLED"]
+        )
+
+
+    def test_order_integrity(self):
+
+        from paper_order_execution import (
+            activate_order,
+            cancel_order,
+            check_order_integrity
+        )
+
+        create_order_plans(1)
+
+        self.assertTrue(check_order_integrity())
+
+        activate_order(1)
+
+        self.assertTrue(check_order_integrity())
+
+        cancel_order(1)
+
+        self.assertTrue(check_order_integrity())
+
+
 if __name__ == "__main__":
 
     unittest.main()
