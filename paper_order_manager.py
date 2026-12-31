@@ -203,7 +203,7 @@ def validate_item(row, current):
 
 
 @exclusive_operation
-def create_order_plans(risk_run_id):
+def create_order_plans(risk_run_id, *, enforce_risk=False):
 
     if type(risk_run_id) is not int or risk_run_id <= 0:
 
@@ -271,6 +271,31 @@ def create_order_plans(risk_run_id):
             raise PaperOrderError(
                 "Insufficient available cash"
             )
+
+        if enforce_risk and prepared:
+
+            from paper_order_revalidation import (
+                revalidate_orders
+            )
+
+            result = revalidate_orders(
+                conn,
+                [
+                    {
+                        "symbol": row["symbol"],
+                        "quantity": values[0],
+                        "entry_price": values[1],
+                        "stop_price": values[2]
+                    }
+                    for row, values in prepared
+                ]
+            )
+
+            if not result["eligible"]:
+
+                raise PaperOrderError(
+                    "; ".join(result["reasons"])
+                )
 
         orders = []
 
