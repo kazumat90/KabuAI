@@ -277,7 +277,7 @@ def make_result(conn, order_id):
 
 
 @exclusive_operation
-def activate_order(order_id):
+def activate_order(order_id, *, enforce_risk=False):
 
     require_paper()
 
@@ -349,6 +349,35 @@ def activate_order(order_id):
             account["cash_balance"]
             - account["reserved_cash"]
         )
+
+        if enforce_risk:
+
+            from paper_order_revalidation import revalidate_orders
+
+            result = revalidate_orders(
+                conn,
+                [{
+                    "symbol": order["symbol"],
+                    "quantity": quantity,
+                    "entry_price": entry,
+                    "stop_price": stop
+                }]
+            )
+
+            if not result["eligible"]:
+
+                transition(
+                    conn,
+                    order,
+                    "REJECTED",
+                    0,
+                    "RISK_REJECTED",
+                    "; ".join(result["reasons"])
+                )
+
+                verify_reservations(conn)
+
+                return make_result(conn, order_id)
 
         if required > available:
 
