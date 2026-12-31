@@ -971,6 +971,348 @@ class PaperOrderTests(unittest.TestCase):
             check_portfolio_integrity()
 
 
+    def prepare_execution(self, quantity=100):
+
+        from paper_fill_database import init_fill_db
+        from paper_order_execution import activate_order
+
+        init_fill_db()
+
+        with database.connect_db() as conn:
+
+            row = conn.execute("""
+                SELECT result_json
+                FROM risk_items
+                WHERE id = 1
+            """).fetchone()
+
+            item = json.loads(row["result_json"])
+
+            item.update({
+                "quantity": quantity,
+                "entry_price": 1500,
+                "stop_price": 1480,
+                "target_price": 1540
+            })
+
+            item["market"]["ask"] = 1500
+
+            conn.execute("""
+                UPDATE risk_items
+                SET quantity = ?,
+                    entry_price = 1500,
+                    stop_price = 1480,
+                    target_price = 1540,
+                    investment = ?,
+                    result_json = ?
+                WHERE id = 1
+            """, (
+                quantity,
+                quantity * 1500,
+                json.dumps(item)
+            ))
+
+        create_order_plans(1)
+        activate_order(1)
+
+
+    def test_execute_full_fill(self):
+
+        from paper_fill_engine import execute_synthetic_fill
+        from paper_portfolio import get_positions, get_fills
+
+        self.prepare_execution()
+
+        result = execute_synthetic_fill(
+            1, "SYNTHETIC:FULL", 100, 1495
+        )
+
+        self.assertEqual(result["status"], "FILLED")
+        self.assertEqual(result["cash_balance"], 350500)
+        self.assertEqual(result["available_cash"], 350500)
+        self.assertEqual(result["account_reserved_cash"], 0)
+        self.assertEqual(get_positions()[0]["quantity"], 100)
+        self.assertEqual(len(get_fills()), 1)
+        self.assertEqual(len(get_ledger()), 2)
+
+
+    def test_execute_partial_fill(self):
+
+        from paper_fill_engine import execute_synthetic_fill
+        from paper_portfolio import get_positions
+
+        self.prepare_execution(300)
+
+        result = execute_synthetic_fill(
+            1, "SYNTHETIC:PARTIAL", 100, 1495
+        )
+
+        self.assertEqual(result["status"], "PARTIAL")
+        self.assertEqual(result["filled_quantity"], 100)
+        self.assertEqual(result["cash_balance"], 350500)
+        self.assertEqual(result["account_reserved_cash"], 300000)
+        self.assertEqual(result["available_cash"], 50500)
+        self.assertEqual(get_positions()[0]["quantity"], 100)
+
+
+    def test_execute_multiple_fills(self):
+
+        from paper_fill_engine import execute_synthetic_fill
+        from paper_portfolio import get_positions, get_fills
+
+        self.prepare_execution(300)
+
+        execute_synthetic_fill(
+            1, "SYNTHETIC:MULTI:1", 100, 1495
+        )
+
+        result = execute_synthetic_fill(
+            1, "SYNTHETIC:MULTI:2", 200, 1498
+        )
+
+        position = get_positions()[0]
+
+        self.assertEqual(result["status"], "FILLED")
+        self.assertEqual(result["cash_balance"], 50900)
+        self.assertEqual(result["account_reserved_cash"], 0)
+        self.assertEqual(position["quantity"], 300)
+        self.assertEqual(position["acquisition_cost"], 449100)
+        self.assertEqual(position["average_price"], 1497)
+        self.assertEqual(len(get_fills()), 2)
+
+
+    def test_duplicate_fill_execution(self):
+
+        from paper_fill_engine import execute_synthetic_fill
+        from paper_portfolio import get_fills
+
+        self.prepare_execution(300)
+
+        execute_synthetic_fill(
+            1, "SYNTHETIC:DUPLICATE", 100, 1495
+        )
+
+        before = get_account()
+
+        with self.assertRaises(PaperOrderError):
+
+            execute_synthetic_fill(
+                1, "SYNTHETIC:DUPLICATE", 100, 1495
+            )
+
+        self.assertEqual(get_account(), before)
+        self.assertEqual(len(get_fills()), 1)
+
+
+    def test_fill_above_limit(self):
+
+        from paper_fill_engine import execute_synthetic_fill
+
+        self.prepare_execution()
+
+        with self.assertRaises(PaperOrderError):
+
+            execute_synthetic_fill(
+                1, "SYNTHETIC:PRICE", 100, 1501
+            )
+
+        self.assertEqual(
+            get_account()["cash_balance"],
+            500000
+        )
+
+
+    def test_fill_below_stop(self):
+
+        from paper_fill_engine import execute_synthetic_fill
+
+        self.prepare_execution()
+
+        with self.assertRaises(PaperOrderError):
+
+            execute_synthetic_fill(
+                1, "SYNTHETIC:STOP", 100, 1479
+            )
+
+
+    def test_fill_exceeds_quantity(self):
+
+        from paper_fill_engine import execute_synthetic_fill
+
+        self.prepare_execution()
+
+        with self.assertRaises(PaperOrderError):
+
+            execute_synthetic_fill(
+                1, "SYNTHETIC:OVER", 200, 1495
+            )
+
+
+    def test_fill_invalid_trading_unit(self):
+
+        from paper_fill_engine import execute_synthetic_fill
+
+        self.prepare_execution()
+
+        with self.assertRaises(PaperOrderError):
+
+            execute_synthetic_fill(
+                1, "SYNTHETIC:UNIT", 50, 1495
+            )
+
+
+    def test_fill_cancelled_order(self):
+
+        from paper_fill_engine import execute_synthetic_fill
+        from paper_order_execution import cancel_order
+
+        self.prepare_execution()
+
+        cancel_order(1)
+
+        with self.assertRaises(PaperOrderError):
+
+            execute_synthetic_fill(
+                1, "SYNTHETIC:CANCELLED", 100, 1495
+            )
+
+
+    def test_fill_completed_order(self):
+
+        from paper_fill_engine import execute_synthetic_fill
+
+        self.prepare_execution()
+
+        execute_synthetic_fill(
+            1, "SYNTHETIC:COMPLETE:1", 100, 1495
+        )
+
+        with self.assertRaises(PaperOrderError):
+
+            execute_synthetic_fill(
+                1, "SYNTHETIC:COMPLETE:2", 100, 1495
+            )
+
+
+    def test_cancel_partial_fill(self):
+
+        from paper_fill_engine import execute_synthetic_fill
+        from paper_order_execution import cancel_order
+        from paper_portfolio import get_positions
+
+        from paper_portfolio_integrity import (
+            check_portfolio_integrity
+        )
+
+        self.prepare_execution(300)
+
+        execute_synthetic_fill(
+            1, "SYNTHETIC:PARTIAL:CANCEL", 100, 1495
+        )
+
+        result = cancel_order(1)
+
+        self.assertEqual(result["status"], "CANCELLED")
+        self.assertEqual(result["filled_quantity"], 100)
+        self.assertEqual(result["cash_balance"], 350500)
+        self.assertEqual(result["available_cash"], 350500)
+        self.assertEqual(result["account_reserved_cash"], 0)
+        self.assertEqual(get_positions()[0]["quantity"], 100)
+        self.assertTrue(check_portfolio_integrity())
+
+
+    def test_fill_transaction_rollback(self):
+
+        from paper_fill_engine import execute_synthetic_fill
+        from paper_portfolio import get_positions, get_fills
+
+        self.prepare_execution()
+
+        before = get_account()
+
+        with patch(
+            "paper_fill_engine.transition",
+            side_effect=RuntimeError("Synthetic failure")
+        ):
+
+            with self.assertRaises(RuntimeError):
+
+                execute_synthetic_fill(
+                    1, "SYNTHETIC:ROLLBACK", 100, 1495
+                )
+
+        self.assertEqual(get_account(), before)
+        self.assertEqual(get_fills(), [])
+        self.assertEqual(get_positions(), [])
+        self.assertEqual(len(get_ledger()), 1)
+        self.assertEqual(get_orders()[0]["status"], "PENDING")
+        self.assertEqual(get_orders()[0]["filled_quantity"], 0)
+
+
+    def test_fill_final_validation_rollback(self):
+
+        from paper_fill_engine import execute_synthetic_fill
+        from paper_portfolio import get_positions, get_fills
+
+        self.prepare_execution()
+
+        before = get_account()
+
+        with patch(
+            "paper_fill_engine.verify_portfolio",
+            side_effect=[
+                True,
+                RuntimeError("Final validation failed")
+            ]
+        ):
+
+            with self.assertRaises(RuntimeError):
+
+                execute_synthetic_fill(
+                    1, "SYNTHETIC:VALIDATION", 100, 1495
+                )
+
+        self.assertEqual(get_account(), before)
+        self.assertEqual(get_fills(), [])
+        self.assertEqual(get_positions(), [])
+        self.assertEqual(len(get_ledger()), 1)
+
+
+    def test_synthetic_production_guard(self):
+
+        from paper_fill_engine import execute_synthetic_fill
+
+        self.prepare_execution()
+
+        before = get_account()
+
+        with patch(
+            "paper_fill_engine.PRODUCTION_DB",
+            database.DB_PATH.resolve()
+        ):
+
+            with self.assertRaises(PaperOrderError):
+
+                execute_synthetic_fill(
+                    1, "SYNTHETIC:GUARD", 100, 1495
+                )
+
+        self.assertEqual(get_account(), before)
+
+
+    def test_fill_invalid_execution_key(self):
+
+        from paper_fill_engine import execute_synthetic_fill
+
+        self.prepare_execution()
+
+        with self.assertRaises(PaperOrderError):
+
+            execute_synthetic_fill(
+                1, "INVALID", 100, 1495
+            )
+
+
 if __name__ == "__main__":
 
     unittest.main()

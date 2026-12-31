@@ -414,17 +414,33 @@ def cancel_order(order_id):
         order = load_order(conn, order_id)
 
         if order["status"] not in (
-            "CREATED", "PENDING"
+            "CREATED", "PENDING", "PARTIAL"
         ):
 
             raise PaperOrderError(
                 "Order cannot be cancelled"
             )
 
-        if order["filled_quantity"] != 0:
+        filled = order["filled_quantity"]
+
+        if order["status"] == "PARTIAL":
+
+            if not 0 < filled < order["quantity"]:
+
+                raise PaperOrderError(
+                    "Invalid partial fill quantity"
+                )
+
+            from paper_portfolio_integrity import (
+                verify_portfolio
+            )
+
+            verify_portfolio(conn)
+
+        elif filled != 0:
 
             raise PaperOrderError(
-                "Filled quantity must be zero"
+                "Unexpected filled quantity"
             )
 
         reserved = order["reserved_cash"]
