@@ -2549,6 +2549,520 @@ class PaperOrderTests(unittest.TestCase):
                 )
 
 
+    def assert_trade_conservation(self):
+
+        from paper_portfolio import get_positions
+        from paper_portfolio_integrity import (
+            check_portfolio_integrity
+        )
+        from paper_sell_orders import check_sell_integrity
+        from paper_database import to_minor
+
+        self.assertTrue(check_portfolio_integrity())
+        self.assertTrue(check_sell_integrity())
+
+        account = get_account()
+
+        cost = sum(
+            to_minor(p["acquisition_cost"])
+            for p in get_positions()
+        )
+
+        self.assertEqual(
+            to_minor(account["cash_balance"]) + cost,
+            to_minor(account["initial_capital"])
+            + to_minor(account["realized_pnl"])
+        )
+
+        self.assertGreaterEqual(
+            account["available_cash"], 0
+        )
+
+
+    def create_market_exit(
+        self,
+        symbol,
+        quantity,
+        suffix
+    ):
+
+        from paper_sell_manager import (
+            create_sell_order,
+            activate_sell_order
+        )
+
+        result = create_sell_order(
+            symbol=symbol,
+            quantity=quantity,
+            client_order_id=(
+                f"SYNTHETIC:SELL:ROUND:{suffix}"
+            ),
+            order_type="MARKET"
+        )
+
+        order_id = result["sell_order_id"]
+
+        result = activate_sell_order(order_id)
+
+        self.assertEqual(result["status"], "PENDING")
+
+        return order_id
+
+
+    def prepare_roundtrip_two_stocks(self):
+
+        from paper_order_execution import activate_order
+        from paper_fill_engine import execute_synthetic_fill
+        from paper_sell_database import init_sell_db
+
+        orders = self.prepare_two_orders()
+
+        init_sell_db()
+
+        activate_order(orders["5803"])
+        activate_order(orders["7203"])
+
+        execute_synthetic_fill(
+            orders["5803"],
+            "SYNTHETIC:ROUND:BUY:A",
+            200, 1495
+        )
+
+        execute_synthetic_fill(
+            orders["7203"],
+            "SYNTHETIC:ROUND:BUY:B",
+            100, 998
+        )
+
+        self.assertEqual(
+            get_account()["cash_balance"], 101200
+        )
+
+        self.assert_trade_conservation()
+
+        return orders
+
+
+    def test_roundtrip_two_stocks(self):
+
+        from paper_sell_engine import execute_synthetic_sell
+        from paper_portfolio import get_positions
+
+        self.prepare_roundtrip_two_stocks()
+
+        first = self.create_market_exit(
+            "5803", 200, "A"
+        )
+
+        second = self.create_market_exit(
+            "7203", 100, "B"
+        )
+
+        a = execute_synthetic_sell(
+            first,
+            "SYNTHETIC:SELL:ROUND:A",
+            200, 1530
+        )
+
+        self.assertEqual(a["realized_pnl"], 7000)
+
+        self.assert_trade_conservation()
+
+        b = execute_synthetic_sell(
+            second,
+            "SYNTHETIC:SELL:ROUND:B",
+            100, 980
+        )
+
+        self.assertEqual(b["realized_pnl"], -1800)
+
+        account = get_account()
+
+        self.assertEqual(account["cash_balance"], 505200)
+        self.assertEqual(account["realized_pnl"], 5200)
+        self.assertEqual(account["reserved_cash"], 0)
+        self.assertEqual(get_positions(), [])
+
+        self.assert_trade_conservation()
+
+
+    def test_roundtrip_partial_multiple_orders(self):
+
+        from paper_sell_engine import execute_synthetic_sell
+
+        self.prepare_sell_position()
+
+        first = self.create_market_exit(
+            "5803", 100, "A"
+        )
+
+        second = self.create_market_exit(
+            "5803", 200, "B"
+        )
+
+        execute_synthetic_sell(
+            second,
+            "SYNTHETIC:SELL:ROUND:B1",
+            100, 1530
+        )
+
+        self.assert_trade_conservation()
+
+        execute_synthetic_sell(
+            first,
+            "SYNTHETIC:SELL:ROUND:A1",
+            100, 1520
+        )
+
+        self.assert_trade_conservation()
+
+        execute_synthetic_sell(
+            second,
+            "SYNTHETIC:SELL:ROUND:B2",
+            100, 1510
+        )
+
+        self.assertEqual(
+            get_account()["realized_pnl"], 7500
+        )
+
+        self.assertEqual(
+            get_account()["cash_balance"], 507500
+        )
+
+        self.assert_trade_conservation()
+
+
+    def test_roundtrip_cancel_and_resell(self):
+
+        from paper_sell_engine import execute_synthetic_sell
+        from paper_sell_manager import cancel_sell_order
+
+        order_id = self.prepare_sell_execution()
+
+        execute_synthetic_sell(
+            order_id,
+            "SYNTHETIC:SELL:ROUND:PART",
+            100, 1520
+        )
+
+        cancel_sell_order(order_id)
+
+        self.assert_trade_conservation()
+
+        replacement = self.create_market_exit(
+            "5803", 200, "REPLACEMENT"
+        )
+
+        execute_synthetic_sell(
+            replacement,
+            "SYNTHETIC:SELL:ROUND:REPLACEMENT",
+            200, 1480
+        )
+
+        self.assertEqual(
+            get_account()["realized_pnl"], -500
+        )
+
+        self.assertEqual(
+            get_account()["cash_balance"], 499500
+        )
+
+        self.assert_trade_conservation()
+
+
+    def test_roundtrip_buy_sell_buy_interleaving(self):
+
+        from paper_fill_engine import execute_synthetic_fill
+        from paper_sell_engine import execute_synthetic_sell
+        from paper_sell_database import init_sell_db
+        from paper_portfolio import get_positions
+
+        self.prepare_execution(300)
+
+        init_sell_db()
+
+        execute_synthetic_fill(
+            1,
+            "SYNTHETIC:ROUND:BUY:FIRST",
+            200, 1490
+        )
+
+        self.assert_trade_conservation()
+
+        order_id = self.create_market_exit(
+            "5803", 100, "INTERLEAVE"
+        )
+
+        execute_synthetic_sell(
+            order_id,
+            "SYNTHETIC:SELL:ROUND:INTERLEAVE",
+            100, 1520
+        )
+
+        self.assert_trade_conservation()
+
+        execute_synthetic_fill(
+            1,
+            "SYNTHETIC:ROUND:BUY:SECOND",
+            100, 1500
+        )
+
+        position = get_positions()[0]
+
+        self.assertEqual(position["quantity"], 200)
+        self.assertEqual(position["acquisition_cost"], 299000)
+        self.assertEqual(position["average_price"], 1495)
+        self.assertEqual(position["realized_pnl"], 3000)
+
+        self.assert_trade_conservation()
+
+        exit_id = self.create_market_exit(
+            "5803", 200, "FINAL"
+        )
+
+        execute_synthetic_sell(
+            exit_id,
+            "SYNTHETIC:SELL:ROUND:FINAL",
+            200, 1510
+        )
+
+        self.assertEqual(
+            get_account()["cash_balance"], 506000
+        )
+
+        self.assertEqual(
+            get_account()["realized_pnl"], 6000
+        )
+
+        self.assert_trade_conservation()
+
+
+    def test_roundtrip_cross_side_duplicate_key(self):
+
+        from paper_sell_engine import execute_synthetic_sell
+
+        self.prepare_sell_position()
+
+        order_id = self.create_market_exit(
+            "5803", 100, "DUPLICATE"
+        )
+
+        before = get_account()
+
+        with self.assertRaises(PaperOrderError):
+
+            execute_synthetic_sell(
+                order_id,
+                "SYNTHETIC:SELL:PREPARE",
+                100, 1520
+            )
+
+        self.assertEqual(get_account(), before)
+
+        self.assert_trade_conservation()
+
+
+    def test_roundtrip_closed_position_rejected(self):
+
+        from paper_sell_engine import execute_synthetic_sell
+
+        order_id = self.prepare_sell_execution()
+
+        execute_synthetic_sell(
+            order_id,
+            "SYNTHETIC:SELL:ROUND:CLOSE",
+            300, 1520
+        )
+
+        with self.assertRaises(PaperOrderError):
+
+            self.make_sell_plan(100, "AFTER_CLOSE")
+
+        self.assert_trade_conservation()
+
+
+    def test_roundtrip_sell_ledger_tampering(self):
+
+        from paper_sell_engine import execute_synthetic_sell
+
+        from paper_portfolio_integrity import (
+            check_portfolio_integrity,
+            PortfolioIntegrityError
+        )
+
+        order_id = self.prepare_sell_execution()
+
+        execute_synthetic_sell(
+            order_id,
+            "SYNTHETIC:SELL:ROUND:LEDGER",
+            100, 1520
+        )
+
+        with database.connect_db() as conn:
+
+            conn.execute("""
+                UPDATE paper_ledger
+                SET reference_id = reference_id + 100
+                WHERE event_type = 'SELL_FILL'
+            """)
+
+        with self.assertRaises(PortfolioIntegrityError):
+
+            check_portfolio_integrity()
+
+
+    def test_roundtrip_sell_cost_tampering(self):
+
+        from paper_sell_engine import execute_synthetic_sell
+
+        from paper_portfolio_integrity import (
+            check_portfolio_integrity,
+            PortfolioIntegrityError
+        )
+
+        order_id = self.prepare_sell_execution()
+
+        execute_synthetic_sell(
+            order_id,
+            "SYNTHETIC:SELL:ROUND:COST",
+            100, 1520
+        )
+
+        with database.connect_db() as conn:
+
+            conn.execute("""
+                UPDATE paper_sell_fills
+                SET acquisition_cost = acquisition_cost + 1,
+                    realized_pnl = realized_pnl - 1
+            """)
+
+        with self.assertRaises(PortfolioIntegrityError):
+
+            check_portfolio_integrity()
+
+
+    def test_roundtrip_final_verification_rollback(self):
+
+        from paper_sell_engine import execute_synthetic_sell
+        from paper_sell_orders import get_sell_orders
+        from paper_portfolio import get_positions
+        from paper_sell_manager import verify_sell_state
+
+        order_id = self.prepare_sell_execution()
+
+        before = (
+            get_account(),
+            get_ledger(),
+            get_positions(),
+            get_sell_orders()
+        )
+
+        calls = []
+
+        def fail_second_check(conn):
+
+            calls.append(True)
+
+            if len(calls) == 2:
+                raise RuntimeError("Final verification failed")
+
+            return verify_sell_state(conn)
+
+        with patch(
+            "paper_sell_engine.verify_sell_state",
+            side_effect=fail_second_check
+        ):
+
+            with self.assertRaises(RuntimeError):
+
+                execute_synthetic_sell(
+                    order_id,
+                    "SYNTHETIC:SELL:ROUND:ROLLBACK",
+                    100, 1520
+                )
+
+        self.assertEqual(len(calls), 2)
+
+        after = (
+            get_account(),
+            get_ledger(),
+            get_positions(),
+            get_sell_orders()
+        )
+
+        self.assertEqual(before, after)
+
+        with database.connect_db() as conn:
+
+            self.assertEqual(
+                conn.execute(
+                    "SELECT COUNT(*) FROM paper_sell_fills"
+                ).fetchone()[0],
+                0
+            )
+
+        self.assert_trade_conservation()
+
+
+    def test_roundtrip_persistence(self):
+
+        import sqlite3
+
+        from contextlib import closing
+        from paper_sell_engine import execute_synthetic_sell
+        from paper_portfolio_integrity import verify_portfolio
+
+        order_id = self.prepare_sell_execution()
+
+        execute_synthetic_sell(
+            order_id,
+            "SYNTHETIC:SELL:ROUND:PERSIST",
+            300, 1520
+        )
+
+        uri = (
+            database.DB_PATH.resolve().as_uri()
+            + "?mode=ro"
+        )
+
+        with closing(
+            sqlite3.connect(uri, uri=True)
+        ) as conn:
+
+            conn.row_factory = sqlite3.Row
+
+            conn.execute("PRAGMA query_only = ON")
+            conn.execute("BEGIN")
+
+            self.assertTrue(verify_portfolio(conn))
+
+            self.assertEqual(
+                conn.execute(
+                    "PRAGMA integrity_check"
+                ).fetchone()[0],
+                "ok"
+            )
+
+            self.assertEqual(
+                conn.execute(
+                    "PRAGMA foreign_key_check"
+                ).fetchall(),
+                []
+            )
+
+            row = conn.execute("""
+                SELECT cash_balance, realized_pnl
+                FROM paper_accounts
+                WHERE id = 1
+            """).fetchone()
+
+            self.assertEqual(
+                tuple(row),
+                (50750000, 750000)
+            )
+
+
 if __name__ == "__main__":
 
     unittest.main()
