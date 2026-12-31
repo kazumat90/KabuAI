@@ -1313,6 +1313,530 @@ class PaperOrderTests(unittest.TestCase):
             )
 
 
+    def prepare_two_orders(self):
+
+        from paper_fill_database import init_fill_db
+
+        init_fill_db()
+
+        with database.connect_db() as conn:
+
+            row = conn.execute("""
+                SELECT result_json
+                FROM risk_items
+                WHERE id = 1
+            """).fetchone()
+
+            item = json.loads(row["result_json"])
+
+            item.update({
+                "quantity": 200,
+                "entry_price": 1500,
+                "stop_price": 1480,
+                "target_price": 1540
+            })
+
+            item["market"]["ask"] = 1500
+
+            conn.execute("""
+                UPDATE risk_items
+                SET quantity = 200,
+                    entry_price = 1500,
+                    stop_price = 1480,
+                    target_price = 1540,
+                    investment = 300000,
+                    result_json = ?
+                WHERE id = 1
+            """, (json.dumps(item),))
+
+            second = json.loads(json.dumps(item))
+
+            second.update({
+                "symbol": "7203",
+                "name": "Toyota",
+                "quantity": 100,
+                "entry_price": 1000,
+                "stop_price": 980,
+                "target_price": 1040
+            })
+
+            second["market"]["ask"] = 1000
+
+            conn.execute("""
+                INSERT INTO risk_items (
+                    risk_run_id,
+                    symbol,
+                    symbol_name,
+                    status,
+                    quantity,
+                    entry_price,
+                    stop_price,
+                    target_price,
+                    investment,
+                    result_json
+                )
+                VALUES (
+                    1, '7203', 'Toyota',
+                    'APPROVED', 100,
+                    1000, 980, 1040,
+                    100000, ?
+                )
+            """, (json.dumps(second),))
+
+            conn.execute("""
+                UPDATE risk_runs
+                SET approved_count = 2
+                WHERE id = 1
+            """)
+
+        result = create_order_plans(1)
+
+        self.assertEqual(result["created_count"], 2)
+
+        return {
+            row["symbol"]: row["order_id"]
+            for row in result["orders"]
+        }
+
+
+    def test_integration_two_reservations(self):
+
+        from paper_order_execution import activate_order
+
+        orders = self.prepare_two_orders()
+
+        activate_order(orders["5803"])
+        activate_order(orders["7203"])
+
+        account = get_account()
+
+        self.assertEqual(account["cash_balance"], 500000)
+        self.assertEqual(account["reserved_cash"], 400000)
+        self.assertEqual(account["available_cash"], 100000)
+
+
+    def test_integration_two_symbol_fills(self):
+
+        from paper_order_execution import activate_order
+        from paper_fill_engine import execute_synthetic_fill
+        from paper_portfolio import get_positions
+
+        orders = self.prepare_two_orders()
+
+        activate_order(orders["5803"])
+        activate_order(orders["7203"])
+
+        execute_synthetic_fill(
+            orders["5803"],
+            "SYNTHETIC:INTEGRATION:A",
+            200, 1495
+        )
+
+        execute_synthetic_fill(
+            orders["7203"],
+            "SYNTHETIC:INTEGRATION:B",
+            100, 998
+        )
+
+        account = get_account()
+        positions = get_positions()
+
+        self.assertEqual(account["cash_balance"], 101200)
+        self.assertEqual(account["reserved_cash"], 0)
+        self.assertEqual(len(positions), 2)
+
+        self.assertEqual(
+            sum(p["acquisition_cost"] for p in positions),
+            398800
+        )
+
+
+    def test_integration_partial_and_cancel(self):
+
+        from paper_order_execution import (
+            activate_order,
+            cancel_order
+        )
+
+        from paper_fill_engine import execute_synthetic_fill
+        from paper_portfolio import get_positions
+
+        from paper_portfolio_integrity import (
+            check_portfolio_integrity
+        )
+
+        orders = self.prepare_two_orders()
+
+        activate_order(orders["5803"])
+        activate_order(orders["7203"])
+
+        execute_synthetic_fill(
+            orders["5803"],
+            "SYNTHETIC:INTEGRATION:PARTIAL",
+            100, 1495
+        )
+
+        execute_synthetic_fill(
+            orders["7203"],
+            "SYNTHETIC:INTEGRATION:FULL",
+            100, 998
+        )
+
+        cancel_order(orders["5803"])
+
+        account = get_account()
+
+        self.assertEqual(account["cash_balance"], 250700)
+        self.assertEqual(account["available_cash"], 250700)
+        self.assertEqual(account["reserved_cash"], 0)
+
+        positions = get_positions()
+
+        self.assertEqual(len(positions), 2)
+
+        self.assertEqual(
+            sum(p["acquisition_cost"] for p in positions),
+            249300
+        )
+
+        self.assertTrue(check_portfolio_integrity())
+
+
+    def test_integration_reservation_competition(self):
+
+        from paper_order_execution import activate_order
+
+        orders = self.prepare_two_orders()
+
+        with database.connect_db() as conn:
+
+            conn.execute("""
+                UPDATE paper_accounts
+                SET cash_balance = 35000000
+                WHERE id = 1
+            """)
+
+            conn.execute("""
+                INSERT INTO paper_ledger (
+                    account_id,
+                    event_type,
+                    event_key,
+                    cash_delta,
+                    balance_after,
+                    created_at
+                )
+                VALUES (
+                    1, 'TEST', 'TEST:COMPETITION',
+                    -15000000, 35000000, ?
+                )
+            """, (database.now(),))
+
+        first = activate_order(orders["5803"])
+        second = activate_order(orders["7203"])
+
+        self.assertEqual(first["status"], "PENDING")
+        self.assertEqual(second["status"], "REJECTED")
+
+        account = get_account()
+
+        self.assertEqual(account["reserved_cash"], 300000)
+        self.assertEqual(account["available_cash"], 50000)
+
+
+    def test_integration_cancel_isolated(self):
+
+        from paper_order_execution import (
+            activate_order,
+            cancel_order
+        )
+
+        orders = self.prepare_two_orders()
+
+        activate_order(orders["5803"])
+        activate_order(orders["7203"])
+
+        cancel_order(orders["5803"])
+
+        account = get_account()
+
+        self.assertEqual(account["reserved_cash"], 100000)
+        self.assertEqual(account["available_cash"], 400000)
+
+        states = {
+            row["symbol"]: row["status"]
+            for row in get_orders()
+        }
+
+        self.assertEqual(states["5803"], "CANCELLED")
+        self.assertEqual(states["7203"], "PENDING")
+
+
+    def test_integration_fill_rollback_isolated(self):
+
+        from paper_order_execution import activate_order
+        from paper_fill_engine import execute_synthetic_fill
+        from paper_portfolio import get_fills, get_positions
+
+        orders = self.prepare_two_orders()
+
+        activate_order(orders["5803"])
+        activate_order(orders["7203"])
+
+        execute_synthetic_fill(
+            orders["5803"],
+            "SYNTHETIC:INTEGRATION:COMMITTED",
+            100, 1495
+        )
+
+        before = (
+            get_account(),
+            get_orders(),
+            get_ledger(),
+            get_fills(),
+            get_positions()
+        )
+
+        with patch(
+            "paper_fill_engine.transition",
+            side_effect=RuntimeError("Synthetic failure")
+        ):
+
+            with self.assertRaises(RuntimeError):
+
+                execute_synthetic_fill(
+                    orders["7203"],
+                    "SYNTHETIC:INTEGRATION:ROLLBACK",
+                    100, 998
+                )
+
+        after = (
+            get_account(),
+            get_orders(),
+            get_ledger(),
+            get_fills(),
+            get_positions()
+        )
+
+        self.assertEqual(before, after)
+
+
+    def test_integration_cross_order_duplicate(self):
+
+        from paper_order_execution import activate_order
+        from paper_fill_engine import execute_synthetic_fill
+
+        orders = self.prepare_two_orders()
+
+        activate_order(orders["5803"])
+        activate_order(orders["7203"])
+
+        execute_synthetic_fill(
+            orders["5803"],
+            "SYNTHETIC:SHARED",
+            100, 1495
+        )
+
+        before = get_account()
+
+        with self.assertRaises(PaperOrderError):
+
+            execute_synthetic_fill(
+                orders["7203"],
+                "SYNTHETIC:SHARED",
+                100, 998
+            )
+
+        self.assertEqual(get_account(), before)
+
+
+    def test_integration_persistence(self):
+
+        import sqlite3
+
+        from paper_fill_engine import execute_synthetic_fill
+
+        self.prepare_execution()
+
+        execute_synthetic_fill(
+            1, "SYNTHETIC:PERSISTENCE", 100, 1495
+        )
+
+        conn = sqlite3.connect(
+            database.DB_PATH.resolve().as_uri()
+            + "?mode=ro",
+            uri=True
+        )
+
+        try:
+
+            cash = conn.execute("""
+                SELECT cash_balance
+                FROM paper_accounts
+                WHERE id = 1
+            """).fetchone()[0]
+
+            quantity = conn.execute("""
+                SELECT quantity
+                FROM paper_positions
+                WHERE symbol = '5803'
+            """).fetchone()[0]
+
+            count = conn.execute("""
+                SELECT COUNT(*)
+                FROM paper_fills
+            """).fetchone()[0]
+
+            self.assertEqual(cash, 35050000)
+            self.assertEqual(quantity, 100)
+            self.assertEqual(count, 1)
+
+            self.assertEqual(
+                conn.execute(
+                    "PRAGMA integrity_check"
+                ).fetchone()[0],
+                "ok"
+            )
+
+            self.assertEqual(
+                conn.execute(
+                    "PRAGMA foreign_key_check"
+                ).fetchall(),
+                []
+            )
+
+        finally:
+
+            conn.close()
+
+
+    def test_integration_lock_contention(self):
+
+        import threading
+
+        from pipeline_lock import (
+            pipeline_lock,
+            PipelineBusyError
+        )
+
+        from paper_order_execution import activate_order
+
+        orders = self.prepare_two_orders()
+
+        entered = threading.Event()
+        release = threading.Event()
+        errors = []
+
+        def holder():
+
+            try:
+
+                with pipeline_lock():
+
+                    entered.set()
+
+                    if not release.wait(10):
+
+                        raise RuntimeError("Lock test timeout")
+
+            except Exception as exc:
+
+                errors.append(exc)
+
+        thread = threading.Thread(target=holder)
+
+        thread.start()
+
+        try:
+
+            self.assertTrue(entered.wait(5))
+
+            with self.assertRaises(PipelineBusyError):
+
+                activate_order(orders["5803"])
+
+            self.assertEqual(
+                get_account()["reserved_cash"], 0
+            )
+
+        finally:
+
+            release.set()
+            thread.join(5)
+
+        self.assertFalse(thread.is_alive())
+        self.assertEqual(errors, [])
+
+        result = activate_order(orders["5803"])
+
+        self.assertEqual(result["status"], "PENDING")
+
+
+    def test_integration_asset_conservation(self):
+
+        from paper_order_execution import (
+            activate_order,
+            cancel_order
+        )
+
+        from paper_fill_engine import execute_synthetic_fill
+        from paper_portfolio import get_positions
+
+        from paper_portfolio_integrity import (
+            check_portfolio_integrity
+        )
+
+        orders = self.prepare_two_orders()
+
+        def verify():
+
+            account = get_account()
+
+            cost = sum(
+                row["acquisition_cost"]
+                for row in get_positions()
+            )
+
+            self.assertEqual(
+                account["cash_balance"] + cost,
+                500000
+            )
+
+            self.assertEqual(
+                account["available_cash"],
+                account["cash_balance"]
+                - account["reserved_cash"]
+            )
+
+            self.assertTrue(check_portfolio_integrity())
+
+        verify()
+
+        activate_order(orders["5803"])
+        verify()
+
+        activate_order(orders["7203"])
+        verify()
+
+        execute_synthetic_fill(
+            orders["5803"],
+            "SYNTHETIC:CONSERVATION:A",
+            100, 1495
+        )
+
+        verify()
+
+        execute_synthetic_fill(
+            orders["7203"],
+            "SYNTHETIC:CONSERVATION:B",
+            100, 998
+        )
+
+        verify()
+
+        cancel_order(orders["5803"])
+        verify()
+
+
 if __name__ == "__main__":
 
     unittest.main()
