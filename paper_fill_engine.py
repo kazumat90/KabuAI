@@ -76,11 +76,17 @@ def apply_buy_fill(
     order_id,
     execution_key,
     quantity,
-    price
+    price,
+    *,
+    board=None
 ):
 
     require_paper()
-    require_synthetic_database(conn)
+
+    source = "SYNTHETIC" if board is None else "PAPER_BOARD"
+
+    if source == "SYNTHETIC":
+        require_synthetic_database(conn)
 
     if not conn.in_transaction:
 
@@ -91,7 +97,7 @@ def apply_buy_fill(
     if (
         not isinstance(execution_key, str)
         or not re.fullmatch(
-            r"SYNTHETIC:[A-Za-z0-9:_-]{1,100}",
+            (r"SYNTHETIC:[A-Za-z0-9:_-]{1,100}" if board is None else r"PAPER_BOARD:[a-f0-9]{64}"),
             execution_key
         )
     ):
@@ -253,6 +259,34 @@ def apply_buy_fill(
         "quantity": quantity
     }
 
+    quote_time = timestamp
+
+    if board is not None:
+
+        from paper_board_validation import validate_board
+
+        current = validate_board(order["symbol"], board)
+
+        level = board["Sell1"]
+
+        from market_validator import validate_age
+        from risk_config import RiskConfig
+
+        validate_age(
+            level["Time"],
+            current,
+            RiskConfig.MAX_QUOTE_AGE_SECONDS
+        )
+
+        if (
+            fill_price != to_minor(level["Price"])
+            or quantity > level["Qty"]
+        ):
+            raise PaperOrderError("Board fill mismatch")
+
+        quote = board
+        quote_time = level["Time"]
+
     cursor = conn.execute("""
         INSERT INTO paper_fills (
             order_id,
@@ -269,7 +303,7 @@ def apply_buy_fill(
         )
         VALUES (
             ?, ?, ?, ?, ?, 0, ?,
-            ?, ?, 'SYNTHETIC', ?
+            ?, ?, ?, ?
         )
     """, (
         order_id,
@@ -278,8 +312,9 @@ def apply_buy_fill(
         fill_price,
         gross,
         -gross,
+        quote_time,
         timestamp,
-        timestamp,
+        source,
         json.dumps(
             quote,
             ensure_ascii=False,
@@ -317,7 +352,7 @@ def apply_buy_fill(
         VALUES (
             ?, 'BUY_FILL', ?, ?, ?,
             'PAPER_FILL', ?, ?,
-            'Synthetic buy fill'
+            'Virtual buy fill'
         )
     """, (
         C.ACCOUNT_ID,
@@ -383,7 +418,7 @@ def apply_buy_fill(
         new_status,
         new_order_reserved,
         "BUY_FILL",
-        f"Synthetic fill {fill_id}"
+        f"{source} fill {fill_id}"
     )
 
     verify_portfolio(conn)
@@ -397,7 +432,7 @@ def apply_buy_fill(
         "fill_price": from_minor(fill_price),
         "gross_amount": from_minor(gross),
         "released_cash": from_minor(release),
-        "source": "SYNTHETIC"
+        "source": source
     })
 
     return result
