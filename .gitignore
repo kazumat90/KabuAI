@@ -11,3 +11,10 @@ logs/
 *.sqlite3
 *.sqlite*-wal
 *.sqlite*-shm
+
+# Verification evidence
+!verification/
+!verification/**/
+!verification/**/*.log
+!verification/**/*.json
+verification/**/*.tmp

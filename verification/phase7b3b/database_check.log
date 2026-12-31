@@ -1,0 +1,27 @@
+{
+  "mode": "PAPER",
+  "validation_profile": "UNUSED_ACCOUNT",
+  "database_integrity": "PASS",
+  "foreign_keys": "PASS",
+  "account_integrity": "PASS",
+  "table_counts": {
+    "paper_accounts": 1,
+    "paper_ledger": 1,
+    "paper_orders": 0,
+    "paper_order_events": 0,
+    "paper_fills": 0,
+    "paper_positions": 0,
+    "paper_sell_orders": 0,
+    "paper_sell_fills": 0,
+    "paper_sell_events": 0
+  },
+  "cash_unchanged": true,
+  "reserved_cash_zero": true,
+  "realized_pnl_zero": true,
+  "order_allowed": false
+}
+DATABASE VERIFICATION PASSED
+
+
+EXIT_CODE: 0
+ELAPSED_SECONDS: 1.028
