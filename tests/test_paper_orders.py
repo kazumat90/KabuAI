@@ -3063,6 +3063,282 @@ class PaperOrderTests(unittest.TestCase):
             )
 
 
+    def test_risk_snapshot_initial_account(self):
+
+        from paper_sell_database import init_sell_db
+        from paper_risk_snapshot import get_account_snapshot
+
+        init_sell_db()
+
+        result = get_account_snapshot()
+
+        self.assertEqual(result["cash_balance"], 500000)
+        self.assertEqual(result["available_cash"], 500000)
+        self.assertEqual(result["book_equity"], 500000)
+        self.assertEqual(result["position_count"], 0)
+        self.assertEqual(result["committed_exposure"], 0)
+        self.assertTrue(result["risk_ready"])
+        self.assertFalse(result["order_allowed"])
+
+
+    def test_risk_snapshot_pending_buy(self):
+
+        from paper_sell_database import init_sell_db
+        from paper_risk_snapshot import get_account_snapshot
+
+        self.prepare_execution(300)
+
+        init_sell_db()
+
+        result = get_account_snapshot()
+
+        self.assertEqual(result["cash_balance"], 500000)
+        self.assertEqual(result["reserved_cash"], 450000)
+        self.assertEqual(result["available_cash"], 50000)
+        self.assertEqual(result["committed_exposure"], 450000)
+        self.assertEqual(result["pending_buy_count"], 1)
+        self.assertEqual(result["occupied_symbol_count"], 1)
+        self.assertFalse(result["risk_ready"])
+
+
+    def test_risk_snapshot_position(self):
+
+        from paper_risk_snapshot import get_account_snapshot
+
+        self.prepare_sell_position()
+
+        result = get_account_snapshot()
+
+        self.assertEqual(result["cash_balance"], 51500)
+        self.assertEqual(result["acquisition_cost"], 448500)
+        self.assertEqual(result["book_equity"], 500000)
+        self.assertEqual(result["position_count"], 1)
+        self.assertEqual(result["committed_exposure"], 448500)
+        self.assertFalse(result["risk_ready"])
+        self.assertIsNone(result["market_equity"])
+
+
+    def test_risk_snapshot_partial_buy(self):
+
+        from paper_sell_database import init_sell_db
+        from paper_fill_engine import execute_synthetic_fill
+        from paper_risk_snapshot import get_account_snapshot
+
+        self.prepare_execution(300)
+
+        init_sell_db()
+
+        execute_synthetic_fill(
+            1,
+            "SYNTHETIC:RISK:PARTIAL",
+            100, 1495
+        )
+
+        result = get_account_snapshot()
+
+        self.assertEqual(result["cash_balance"], 350500)
+        self.assertEqual(result["reserved_cash"], 300000)
+        self.assertEqual(result["available_cash"], 50500)
+        self.assertEqual(result["acquisition_cost"], 149500)
+        self.assertEqual(result["committed_exposure"], 449500)
+        self.assertEqual(result["occupied_symbol_count"], 1)
+        self.assertFalse(result["risk_ready"])
+
+
+    def test_risk_snapshot_two_symbols(self):
+
+        from paper_risk_snapshot import get_account_snapshot
+
+        self.prepare_roundtrip_two_stocks()
+
+        result = get_account_snapshot()
+
+        self.assertEqual(result["position_count"], 2)
+        self.assertEqual(result["occupied_symbol_count"], 2)
+        self.assertEqual(result["acquisition_cost"], 398800)
+        self.assertEqual(result["available_cash"], 101200)
+
+
+    def test_risk_snapshot_realized_profit(self):
+
+        from paper_sell_engine import execute_synthetic_sell
+        from paper_risk_snapshot import get_account_snapshot
+
+        order_id = self.prepare_sell_execution()
+
+        execute_synthetic_sell(
+            order_id,
+            "SYNTHETIC:SELL:RISK:PROFIT",
+            300, 1520
+        )
+
+        result = get_account_snapshot()
+
+        self.assertEqual(result["realized_pnl"], 7500)
+        self.assertEqual(result["daily_realized_pnl"], 7500)
+        self.assertEqual(result["daily_realized_profit"], 7500)
+        self.assertEqual(result["daily_realized_loss"], 0)
+        self.assertEqual(result["book_equity"], 507500)
+        self.assertTrue(result["risk_ready"])
+
+
+    def test_risk_snapshot_realized_loss(self):
+
+        from paper_sell_engine import execute_synthetic_sell
+        from paper_risk_snapshot import get_account_snapshot
+
+        order_id = self.prepare_sell_execution(
+            order_type="MARKET"
+        )
+
+        execute_synthetic_sell(
+            order_id,
+            "SYNTHETIC:SELL:RISK:LOSS",
+            300, 1450
+        )
+
+        result = get_account_snapshot()
+
+        self.assertEqual(result["daily_realized_loss"], 13500)
+        self.assertEqual(result["daily_realized_pnl"], -13500)
+        self.assertEqual(result["book_equity"], 486500)
+
+
+    def test_risk_snapshot_profit_loss_separate(self):
+
+        from paper_sell_engine import execute_synthetic_sell
+        from paper_risk_snapshot import get_account_snapshot
+
+        self.prepare_roundtrip_two_stocks()
+
+        first = self.create_market_exit(
+            "5803", 200, "RISK:A"
+        )
+
+        second = self.create_market_exit(
+            "7203", 100, "RISK:B"
+        )
+
+        execute_synthetic_sell(
+            first,
+            "SYNTHETIC:SELL:RISK:A",
+            200, 1530
+        )
+
+        execute_synthetic_sell(
+            second,
+            "SYNTHETIC:SELL:RISK:B",
+            100, 980
+        )
+
+        result = get_account_snapshot()
+
+        self.assertEqual(result["daily_realized_pnl"], 5200)
+        self.assertEqual(result["daily_realized_profit"], 7000)
+        self.assertEqual(result["daily_realized_loss"], 1800)
+        self.assertEqual(result["daily_sell_fill_count"], 2)
+
+
+    def test_risk_snapshot_previous_day(self):
+
+        from datetime import datetime, timedelta
+        from zoneinfo import ZoneInfo
+
+        from paper_sell_engine import execute_synthetic_sell
+        from paper_risk_snapshot import get_account_snapshot
+
+        order_id = self.prepare_sell_execution()
+
+        execute_synthetic_sell(
+            order_id,
+            "SYNTHETIC:SELL:RISK:PREVIOUS",
+            300, 1520
+        )
+
+        tomorrow = (
+            datetime.now(ZoneInfo("Asia/Tokyo"))
+            + timedelta(days=1)
+        )
+
+        result = get_account_snapshot(tomorrow)
+
+        self.assertEqual(result["realized_pnl"], 7500)
+        self.assertEqual(result["daily_realized_pnl"], 0)
+        self.assertEqual(result["daily_sell_fill_count"], 0)
+
+
+    def test_risk_snapshot_naive_time_rejected(self):
+
+        from datetime import datetime
+
+        from paper_sell_database import init_sell_db
+
+        from paper_risk_snapshot import (
+            get_account_snapshot,
+            AccountRiskError
+        )
+
+        init_sell_db()
+
+        with self.assertRaises(AccountRiskError):
+
+            get_account_snapshot(
+                datetime(2026, 12, 31, 10, 0)
+            )
+
+
+    def test_risk_snapshot_read_only(self):
+
+        from paper_risk_snapshot import get_account_snapshot
+        from paper_portfolio import get_positions
+        from paper_sell_orders import get_sell_orders
+
+        self.prepare_sell_position()
+
+        before = (
+            get_account(),
+            get_ledger(),
+            get_positions(),
+            get_sell_orders()
+        )
+
+        get_account_snapshot()
+        get_account_snapshot()
+
+        after = (
+            get_account(),
+            get_ledger(),
+            get_positions(),
+            get_sell_orders()
+        )
+
+        self.assertEqual(before, after)
+
+
+    def test_risk_snapshot_corruption_rejected(self):
+
+        from paper_risk_snapshot import get_account_snapshot
+
+        from paper_portfolio_integrity import (
+            PortfolioIntegrityError
+        )
+
+        self.prepare_sell_position()
+
+        with database.connect_db() as conn:
+
+            conn.execute("""
+                UPDATE paper_positions
+                SET acquisition_cost =
+                    acquisition_cost + 1
+                WHERE symbol = '5803'
+            """)
+
+        with self.assertRaises(PortfolioIntegrityError):
+
+            get_account_snapshot()
+
+
 if __name__ == "__main__":
 
     unittest.main()
