@@ -642,6 +642,335 @@ class PaperOrderTests(unittest.TestCase):
         self.assertTrue(check_order_integrity())
 
 
+    def seed_fill(self):
+
+        from paper_fill_database import init_fill_db
+        from paper_order_execution import activate_order
+
+        init_fill_db()
+
+        create_order_plans(1)
+        activate_order(1)
+
+        with database.connect_db() as conn:
+
+            cursor = conn.execute("""
+                INSERT INTO paper_fills (
+                    order_id,
+                    execution_key,
+                    quantity,
+                    price,
+                    gross_amount,
+                    fee,
+                    cash_delta,
+                    quote_time,
+                    executed_at,
+                    source,
+                    quote_json
+                )
+                VALUES (
+                    1, 'TEST:FILL:1',
+                    100, 252800,
+                    25280000, 0, -25280000,
+                    ?, ?, 'SYNTHETIC', '{}'
+                )
+            """, (
+                self.timestamp,
+                self.timestamp
+            ))
+
+            fill_id = cursor.lastrowid
+
+            conn.execute("""
+                UPDATE paper_orders
+                SET status = 'FILLED',
+                    filled_quantity = 100,
+                    reserved_cash = 0
+                WHERE id = 1
+            """)
+
+            conn.execute("""
+                UPDATE paper_accounts
+                SET cash_balance = 24720000,
+                    reserved_cash = 0
+                WHERE id = 1
+            """)
+
+            conn.execute("""
+                INSERT INTO paper_ledger (
+                    account_id,
+                    event_type,
+                    event_key,
+                    cash_delta,
+                    balance_after,
+                    reference_type,
+                    reference_id,
+                    created_at
+                )
+                VALUES (
+                    1, 'BUY_FILL', 'TEST:LEDGER:1',
+                    -25280000, 24720000,
+                    'PAPER_FILL', ?, ?
+                )
+            """, (
+                fill_id,
+                self.timestamp
+            ))
+
+            conn.execute("""
+                INSERT INTO paper_positions (
+                    account_id,
+                    symbol,
+                    symbol_name,
+                    exchange,
+                    quantity,
+                    acquisition_cost,
+                    realized_pnl,
+                    opened_at,
+                    updated_at
+                )
+                VALUES (
+                    1, '5803', 'Fujikura',
+                    1, 100, 25280000, 0, ?, ?
+                )
+            """, (
+                self.timestamp,
+                self.timestamp
+            ))
+
+        return fill_id
+
+
+    def test_fill_database_initialize(self):
+
+        from paper_fill_database import init_fill_db
+
+        init_fill_db()
+        init_fill_db()
+
+        with database.connect_db() as conn:
+
+            tables = {
+                row["name"]
+                for row in conn.execute("""
+                    SELECT name
+                    FROM sqlite_master
+                    WHERE type = 'table'
+                """)
+            }
+
+        self.assertIn("paper_fills", tables)
+        self.assertIn("paper_positions", tables)
+
+
+    def test_empty_portfolio(self):
+
+        from paper_fill_database import init_fill_db
+        from paper_portfolio import get_fills, get_positions
+
+        init_fill_db()
+
+        self.assertEqual(get_fills(), [])
+        self.assertEqual(get_positions(), [])
+
+
+    def test_empty_portfolio_integrity(self):
+
+        from paper_fill_database import init_fill_db
+        from paper_portfolio_integrity import (
+            check_portfolio_integrity
+        )
+
+        init_fill_db()
+
+        self.assertTrue(
+            check_portfolio_integrity()
+        )
+
+
+    def test_filled_portfolio_integrity(self):
+
+        from paper_portfolio_integrity import (
+            check_portfolio_integrity
+        )
+
+        self.seed_fill()
+
+        self.assertTrue(
+            check_portfolio_integrity()
+        )
+
+
+    def test_fill_read(self):
+
+        from paper_portfolio import get_fills
+
+        self.seed_fill()
+
+        fill = get_fills()[0]
+
+        self.assertEqual(fill["symbol"], "5803")
+        self.assertEqual(fill["quantity"], 100)
+        self.assertEqual(fill["price"], 2528)
+        self.assertEqual(fill["gross_amount"], 252800)
+        self.assertEqual(fill["cash_delta"], -252800)
+
+
+    def test_position_read(self):
+
+        from paper_portfolio import get_positions
+
+        self.seed_fill()
+
+        position = get_positions()[0]
+
+        self.assertEqual(position["quantity"], 100)
+        self.assertEqual(position["acquisition_cost"], 252800)
+        self.assertEqual(position["average_price"], 2528)
+
+
+    def test_duplicate_execution_key(self):
+
+        import sqlite3
+
+        self.seed_fill()
+
+        with self.assertRaises(sqlite3.IntegrityError):
+
+            with database.connect_db() as conn:
+
+                conn.execute("""
+                    INSERT INTO paper_fills (
+                        order_id,
+                        execution_key,
+                        quantity,
+                        price,
+                        gross_amount,
+                        fee,
+                        cash_delta,
+                        quote_time,
+                        executed_at,
+                        source,
+                        quote_json
+                    )
+                    SELECT
+                        order_id,
+                        execution_key,
+                        quantity,
+                        price,
+                        gross_amount,
+                        fee,
+                        cash_delta,
+                        quote_time,
+                        executed_at,
+                        source,
+                        quote_json
+                    FROM paper_fills
+                    LIMIT 1
+                """)
+
+
+    def test_invalid_fill_amount(self):
+
+        import sqlite3
+
+        self.seed_fill()
+
+        with self.assertRaises(sqlite3.IntegrityError):
+
+            with database.connect_db() as conn:
+
+                conn.execute("""
+                    UPDATE paper_fills
+                    SET gross_amount = 1
+                """)
+
+
+    def test_position_quantity_mismatch(self):
+
+        from paper_portfolio_integrity import (
+            check_portfolio_integrity,
+            PortfolioIntegrityError
+        )
+
+        self.seed_fill()
+
+        with database.connect_db() as conn:
+
+            conn.execute("""
+                UPDATE paper_positions
+                SET quantity = 200
+            """)
+
+        with self.assertRaises(PortfolioIntegrityError):
+
+            check_portfolio_integrity()
+
+
+    def test_position_cost_mismatch(self):
+
+        from paper_portfolio_integrity import (
+            check_portfolio_integrity,
+            PortfolioIntegrityError
+        )
+
+        self.seed_fill()
+
+        with database.connect_db() as conn:
+
+            conn.execute("""
+                UPDATE paper_positions
+                SET acquisition_cost = acquisition_cost + 100
+            """)
+
+        with self.assertRaises(PortfolioIntegrityError):
+
+            check_portfolio_integrity()
+
+
+    def test_fill_quantity_mismatch(self):
+
+        from paper_portfolio_integrity import (
+            check_portfolio_integrity,
+            PortfolioIntegrityError
+        )
+
+        self.seed_fill()
+
+        with database.connect_db() as conn:
+
+            conn.execute("""
+                UPDATE paper_orders
+                SET filled_quantity = 50
+            """)
+
+        with self.assertRaises(PortfolioIntegrityError):
+
+            check_portfolio_integrity()
+
+
+    def test_fill_ledger_reference_mismatch(self):
+
+        from paper_portfolio_integrity import (
+            check_portfolio_integrity,
+            PortfolioIntegrityError
+        )
+
+        self.seed_fill()
+
+        with database.connect_db() as conn:
+
+            conn.execute("""
+                UPDATE paper_ledger
+                SET reference_id = 999
+                WHERE event_type = 'BUY_FILL'
+            """)
+
+        with self.assertRaises(PortfolioIntegrityError):
+
+            check_portfolio_integrity()
+
+
 if __name__ == "__main__":
 
     unittest.main()
