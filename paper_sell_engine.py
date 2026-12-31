@@ -32,19 +32,23 @@ from pipeline_lock import exclusive_operation
 
 
 @exclusive_operation
-def execute_synthetic_sell(
+def execute_sell_fill(
     order_id,
     execution_key,
     quantity,
-    price
+    price,
+    *,
+    board=None
 ):
 
     require_paper()
 
+    source = "SYNTHETIC" if board is None else "PAPER_BOARD"
+
     if (
         not isinstance(execution_key, str)
         or not re.fullmatch(
-            r"SYNTHETIC:SELL:[A-Za-z0-9:_-]{1,100}",
+            (r"SYNTHETIC:SELL:[A-Za-z0-9:_-]{1,100}" if board is None else r"PAPER_BOARD:SELL:[a-f0-9]{64}"),
             execution_key
         )
     ):
@@ -60,7 +64,8 @@ def execute_synthetic_sell(
 
     with connect_db() as conn:
 
-        require_synthetic_database(conn)
+        if board is None:
+            require_synthetic_database(conn)
 
         conn.execute("BEGIN IMMEDIATE")
 
@@ -154,6 +159,28 @@ def execute_synthetic_sell(
             "quantity": quantity
         }
 
+        quote_time = timestamp
+
+        if board is not None:
+
+            from paper_board_validation import validate_board
+            from paper_risk_snapshot import normalize_time
+
+            validate_board(order["symbol"], board)
+
+            level = board["Buy1"]
+
+            if (
+                fill_price != to_minor(level["Price"])
+                or quantity > level["Qty"]
+                or normalize_time(level["Time"])
+                   < normalize_time(order["updated_at"])
+            ):
+                raise PaperOrderError("Board fill mismatch")
+
+            quote = board
+            quote_time = level["Time"]
+
         cursor = conn.execute("""
             INSERT INTO paper_sell_fills (
                 sell_order_id,
@@ -172,7 +199,7 @@ def execute_synthetic_sell(
             )
             VALUES (
                 ?, ?, ?, ?, ?, 0, ?, ?, ?,
-                ?, ?, 'SYNTHETIC', ?
+                ?, ?, ?, ?
             )
         """, (
             order_id,
@@ -183,8 +210,9 @@ def execute_synthetic_sell(
             result["allocated_cost"],
             result["cash_delta"],
             result["realized_pnl"],
+            quote_time,
             timestamp,
-            timestamp,
+            source,
             json.dumps(quote, allow_nan=False)
         ))
 
@@ -218,7 +246,7 @@ def execute_synthetic_sell(
             VALUES (
                 ?, 'SELL_FILL', ?, ?, ?,
                 'PAPER_SELL_FILL', ?, ?,
-                'Synthetic sell fill'
+                'Virtual sell fill'
             )
         """, (
             C.ACCOUNT_ID,
@@ -274,7 +302,7 @@ def execute_synthetic_sell(
             order["status"],
             status,
             "SELL_FILL",
-            f"Synthetic sell fill {fill_id}"
+            f"{source} sell fill {fill_id}"
         )
 
         verify_sell_state(conn)
@@ -290,7 +318,22 @@ def execute_synthetic_sell(
             "acquisition_cost": from_minor(result["allocated_cost"]),
             "realized_pnl": from_minor(result["realized_pnl"]),
             "cash_balance": from_minor(new_cash),
-            "source": "SYNTHETIC"
+            "source": source
         })
 
         return response
+
+
+def execute_synthetic_sell(
+    order_id,
+    execution_key,
+    quantity,
+    price
+):
+
+    return execute_sell_fill(
+        order_id,
+        execution_key,
+        quantity,
+        price
+    )

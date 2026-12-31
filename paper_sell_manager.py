@@ -254,7 +254,9 @@ def create_sell_order(
     order_type="LIMIT",
     limit_price=None,
     reason="MANUAL",
-    exchange=1
+    exchange=1,
+    *,
+    market_paper=False
 ):
 
     require_paper()
@@ -274,7 +276,7 @@ def create_sell_order(
     if (
         not isinstance(client_order_id, str)
         or not re.fullmatch(
-            r"SYNTHETIC:SELL:[A-Za-z0-9:_-]{1,100}",
+            (r"PAPER:SELL:[A-Za-z0-9:_-]{1,100}" if market_paper else r"SYNTHETIC:SELL:[A-Za-z0-9:_-]{1,100}"),
             client_order_id
         )
     ):
@@ -309,7 +311,8 @@ def create_sell_order(
 
     with connect_db() as conn:
 
-        require_synthetic_database(conn)
+        if not market_paper:
+            require_synthetic_database(conn)
         conn.execute("BEGIN IMMEDIATE")
 
         verify_sell_state(conn)
@@ -376,7 +379,7 @@ def create_sell_order(
             None,
             "CREATED",
             "SELL_CREATED",
-            "Synthetic sell order created"
+            "Virtual sell order created"
         )
 
         verify_sell_state(conn)
@@ -385,13 +388,14 @@ def create_sell_order(
 
 
 @exclusive_operation
-def activate_sell_order(order_id):
+def activate_sell_order(order_id, *, market_paper=False):
 
     require_paper()
 
     with connect_db() as conn:
 
-        require_synthetic_database(conn)
+        if not market_paper:
+            require_synthetic_database(conn)
         conn.execute("BEGIN IMMEDIATE")
 
         verify_sell_state(conn)
@@ -454,13 +458,14 @@ def activate_sell_order(order_id):
 
 
 @exclusive_operation
-def cancel_sell_order(order_id):
+def cancel_sell_order(order_id, *, market_paper=False):
 
     require_paper()
 
     with connect_db() as conn:
 
-        require_synthetic_database(conn)
+        if not market_paper:
+            require_synthetic_database(conn)
         conn.execute("BEGIN IMMEDIATE")
 
         verify_sell_state(conn)

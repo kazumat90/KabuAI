@@ -3339,6 +3339,161 @@ class PaperOrderTests(unittest.TestCase):
             get_account_snapshot()
 
 
+    def make_live_test_board(self, ask=1495, bid=1494, qty=300):
+
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+
+        timestamp = datetime.now(
+            ZoneInfo("Asia/Tokyo")
+        ).isoformat()
+
+        return {
+            "Symbol": "5803",
+            "Exchange": 1,
+            "SecurityType": 1,
+            "Sell1": {
+                "Price": ask,
+                "Qty": qty,
+                "Sign": "0101",
+                "Time": timestamp
+            },
+            "Buy1": {
+                "Price": bid,
+                "Qty": qty,
+                "Sign": "0101",
+                "Time": timestamp
+            }
+        }
+
+    def test_board_buy_database_integration(self):
+
+        from unittest.mock import patch
+        from paper_board_execution import execute_board_buy
+
+        self.prepare_execution(300)
+
+        board = self.make_live_test_board()
+
+        with patch(
+            "paper_board_execution.validate_board"
+        ), patch(
+            "paper_board_validation.validate_board"
+        ) as validator:
+
+            from market_calendar import japan_time
+
+            validator.return_value = japan_time()
+
+            result = execute_board_buy(1, board)
+
+        self.assertTrue(result["matched"])
+        self.assertEqual(result["status"], "FILLED")
+        self.assertEqual(result["fill_quantity"], 300)
+        self.assertEqual(result["cash_balance"], 51500)
+        self.assertEqual(result["source"], "PAPER_BOARD")
+
+    def test_board_sell_database_integration(self):
+
+        from unittest.mock import patch
+        from paper_board_sell import execute_board_sell
+
+        self.prepare_sell_position()
+
+        order_id = self.create_market_exit(
+            "5803", 300, "BOARD_FULL"
+        )
+
+        board = self.make_live_test_board(
+            ask=1521,
+            bid=1520,
+            qty=300
+        )
+
+        with patch(
+            "paper_board_sell.validate_board"
+        ), patch(
+            "paper_board_validation.validate_board"
+        ):
+
+            result = execute_board_sell(
+                order_id, board
+            )
+
+        self.assertTrue(result["matched"])
+        self.assertEqual(result["status"], "FILLED")
+        self.assertEqual(result["realized_pnl"], 7500)
+        self.assertEqual(result["cash_balance"], 507500)
+        self.assertEqual(result["position_quantity"], 0)
+        self.assertEqual(result["source"], "PAPER_BOARD")
+
+    def test_board_sell_partial_integration(self):
+
+        from unittest.mock import patch
+        from paper_board_sell import execute_board_sell
+
+        self.prepare_sell_position()
+
+        order_id = self.create_market_exit(
+            "5803", 300, "BOARD_PARTIAL"
+        )
+
+        board = self.make_live_test_board(
+            ask=1521,
+            bid=1520,
+            qty=100
+        )
+
+        with patch(
+            "paper_board_sell.validate_board"
+        ), patch(
+            "paper_board_validation.validate_board"
+        ):
+
+            result = execute_board_sell(
+                order_id, board
+            )
+
+        self.assertEqual(result["status"], "PARTIAL")
+        self.assertEqual(result["position_quantity"], 200)
+        self.assertEqual(result["reserved_quantity"], 200)
+        self.assertEqual(result["realized_pnl"], 2500)
+
+    def test_board_sell_duplicate_snapshot(self):
+
+        from unittest.mock import patch
+        from paper_board_sell import execute_board_sell
+
+        self.prepare_sell_position()
+
+        order_id = self.create_market_exit(
+            "5803", 300, "BOARD_DUPLICATE"
+        )
+
+        board = self.make_live_test_board(
+            ask=1521,
+            bid=1520,
+            qty=100
+        )
+
+        with patch(
+            "paper_board_sell.validate_board"
+        ), patch(
+            "paper_board_validation.validate_board"
+        ):
+
+            first = execute_board_sell(
+                order_id, board
+            )
+
+            second = execute_board_sell(
+                order_id, board
+            )
+
+        self.assertTrue(first["matched"])
+        self.assertFalse(second["matched"])
+
+
 if __name__ == "__main__":
 
     unittest.main()
