@@ -141,38 +141,10 @@ def verify_sell_reservations(conn):
 
 def verify_sell_state(conn):
 
-    verify_portfolio(conn)
     verify_sell_reservations(conn)
-
-    count = conn.execute("""
-        SELECT COUNT(*)
-        FROM paper_sell_fills AS f
-        JOIN paper_sell_orders AS o
-            ON o.id = f.sell_order_id
-        WHERE o.account_id = ?
-    """, (C.ACCOUNT_ID,)).fetchone()[0]
-
-    if count != 0:
-
-        raise PaperOrderError(
-            "Sell fills not supported yet"
-        )
-
-    count = conn.execute("""
-        SELECT COUNT(*)
-        FROM paper_sell_orders
-        WHERE account_id = ?
-          AND filled_quantity != 0
-    """, (C.ACCOUNT_ID,)).fetchone()[0]
-
-    if count != 0:
-
-        raise PaperOrderError(
-            "Unexpected sell fill quantity"
-        )
+    verify_portfolio(conn)
 
     return True
-
 
 def record_event(
     conn,
@@ -496,7 +468,7 @@ def cancel_sell_order(order_id):
         order = load_sell_order(conn, order_id)
 
         if order["status"] not in (
-            "CREATED", "PENDING"
+            "CREATED", "PENDING", "PARTIAL"
         ):
             raise PaperOrderError(
                 "Sell order cannot be cancelled"

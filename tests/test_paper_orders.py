@@ -2261,6 +2261,294 @@ class PaperOrderTests(unittest.TestCase):
             check_sell_integrity()
 
 
+    def prepare_sell_execution(
+        self,
+        quantity=300,
+        order_type="LIMIT"
+    ):
+
+        from paper_sell_manager import (
+            create_sell_order,
+            activate_sell_order
+        )
+
+        self.prepare_sell_position()
+
+        result = create_sell_order(
+            symbol="5803",
+            quantity=quantity,
+            client_order_id="SYNTHETIC:SELL:EXECUTION",
+            order_type=order_type,
+            limit_price=1520 if order_type == "LIMIT" else None
+        )
+
+        order_id = result["sell_order_id"]
+
+        activate_sell_order(order_id)
+
+        return order_id
+
+
+    def test_sell_fill_full_profit(self):
+
+        from paper_sell_engine import execute_synthetic_sell
+        from paper_portfolio import get_positions
+
+        order_id = self.prepare_sell_execution()
+
+        result = execute_synthetic_sell(
+            order_id, "SYNTHETIC:SELL:FULL",
+            300, 1520
+        )
+
+        self.assertEqual(result["status"], "FILLED")
+        self.assertEqual(result["realized_pnl"], 7500)
+        self.assertEqual(get_account()["cash_balance"], 507500)
+        self.assertEqual(get_positions(), [])
+
+
+    def test_sell_fill_partial(self):
+
+        from paper_sell_engine import execute_synthetic_sell
+        from paper_portfolio import get_positions
+
+        order_id = self.prepare_sell_execution()
+
+        result = execute_synthetic_sell(
+            order_id, "SYNTHETIC:SELL:PARTIAL",
+            100, 1520
+        )
+
+        self.assertEqual(result["status"], "PARTIAL")
+        self.assertEqual(result["reserved_quantity"], 200)
+        self.assertEqual(result["realized_pnl"], 2500)
+
+        position = get_positions()[0]
+
+        self.assertEqual(position["quantity"], 200)
+        self.assertEqual(position["acquisition_cost"], 299000)
+        self.assertEqual(get_account()["cash_balance"], 203500)
+
+
+    def test_sell_fill_loss(self):
+
+        from paper_sell_engine import execute_synthetic_sell
+
+        order_id = self.prepare_sell_execution(
+            order_type="MARKET"
+        )
+
+        result = execute_synthetic_sell(
+            order_id, "SYNTHETIC:SELL:LOSS",
+            300, 1450
+        )
+
+        self.assertEqual(result["realized_pnl"], -13500)
+        self.assertEqual(get_account()["cash_balance"], 486500)
+
+
+    def test_sell_fill_multiple(self):
+
+        from paper_sell_engine import execute_synthetic_sell
+
+        order_id = self.prepare_sell_execution()
+
+        execute_synthetic_sell(
+            order_id, "SYNTHETIC:SELL:FIRST",
+            100, 1520
+        )
+
+        result = execute_synthetic_sell(
+            order_id, "SYNTHETIC:SELL:SECOND",
+            200, 1530
+        )
+
+        self.assertEqual(result["status"], "FILLED")
+        self.assertEqual(get_account()["realized_pnl"], 9500)
+        self.assertEqual(get_account()["cash_balance"], 509500)
+
+
+    def test_sell_fill_partial_cancel(self):
+
+        from paper_sell_engine import execute_synthetic_sell
+        from paper_sell_manager import cancel_sell_order
+
+        order_id = self.prepare_sell_execution()
+
+        execute_synthetic_sell(
+            order_id, "SYNTHETIC:SELL:CANCEL",
+            100, 1520
+        )
+
+        result = cancel_sell_order(order_id)
+
+        self.assertEqual(result["status"], "CANCELLED")
+        self.assertEqual(result["filled_quantity"], 100)
+        self.assertEqual(result["reserved_quantity"], 0)
+        self.assertEqual(result["available_quantity"], 200)
+
+
+    def test_sell_fill_below_limit(self):
+
+        from paper_sell_engine import execute_synthetic_sell
+
+        order_id = self.prepare_sell_execution()
+
+        with self.assertRaises(PaperOrderError):
+
+            execute_synthetic_sell(
+                order_id, "SYNTHETIC:SELL:LIMIT",
+                100, 1519
+            )
+
+
+    def test_sell_fill_duplicate(self):
+
+        from paper_sell_engine import execute_synthetic_sell
+
+        order_id = self.prepare_sell_execution()
+
+        execute_synthetic_sell(
+            order_id, "SYNTHETIC:SELL:DUPLICATE",
+            100, 1520
+        )
+
+        before = get_account()
+
+        with self.assertRaises(PaperOrderError):
+
+            execute_synthetic_sell(
+                order_id, "SYNTHETIC:SELL:DUPLICATE",
+                100, 1520
+            )
+
+        self.assertEqual(get_account(), before)
+
+
+    def test_sell_fill_exceeds_reservation(self):
+
+        from paper_sell_engine import execute_synthetic_sell
+
+        order_id = self.prepare_sell_execution(100)
+
+        with self.assertRaises(PaperOrderError):
+
+            execute_synthetic_sell(
+                order_id, "SYNTHETIC:SELL:OVER",
+                200, 1520
+            )
+
+
+    def test_sell_fill_invalid_unit(self):
+
+        from paper_sell_engine import execute_synthetic_sell
+
+        order_id = self.prepare_sell_execution()
+
+        with self.assertRaises(PaperOrderError):
+
+            execute_synthetic_sell(
+                order_id, "SYNTHETIC:SELL:UNIT",
+                50, 1520
+            )
+
+
+    def test_sell_fill_rollback(self):
+
+        from paper_sell_engine import execute_synthetic_sell
+        from paper_sell_orders import get_sell_orders
+        from paper_portfolio import get_positions
+
+        order_id = self.prepare_sell_execution()
+
+        before = (
+            get_account(),
+            get_ledger(),
+            get_positions(),
+            get_sell_orders()
+        )
+
+        with patch(
+            "paper_sell_engine.record_event",
+            side_effect=RuntimeError("Synthetic failure")
+        ):
+
+            with self.assertRaises(RuntimeError):
+
+                execute_synthetic_sell(
+                    order_id, "SYNTHETIC:SELL:ROLLBACK",
+                    100, 1520
+                )
+
+        after = (
+            get_account(),
+            get_ledger(),
+            get_positions(),
+            get_sell_orders()
+        )
+
+        self.assertEqual(before, after)
+
+        with database.connect_db() as conn:
+
+            self.assertEqual(
+                conn.execute(
+                    "SELECT COUNT(*) FROM paper_sell_fills"
+                ).fetchone()[0],
+                0
+            )
+
+
+    def test_sell_fill_integrity(self):
+
+        from paper_sell_engine import execute_synthetic_sell
+
+        from paper_portfolio_integrity import (
+            check_portfolio_integrity,
+            PortfolioIntegrityError
+        )
+
+        order_id = self.prepare_sell_execution()
+
+        execute_synthetic_sell(
+            order_id, "SYNTHETIC:SELL:INTEGRITY",
+            100, 1520
+        )
+
+        self.assertTrue(check_portfolio_integrity())
+
+        with database.connect_db() as conn:
+
+            conn.execute("""
+                UPDATE paper_accounts
+                SET realized_pnl = realized_pnl + 1
+                WHERE id = 1
+            """)
+
+        with self.assertRaises(PortfolioIntegrityError):
+
+            check_portfolio_integrity()
+
+
+    def test_sell_fill_production_guard(self):
+
+        from paper_sell_engine import execute_synthetic_sell
+
+        order_id = self.prepare_sell_execution()
+
+        with patch(
+            "paper_fill_engine.PRODUCTION_DB",
+            database.DB_PATH.resolve()
+        ):
+
+            with self.assertRaises(PaperOrderError):
+
+                execute_synthetic_sell(
+                    order_id, "SYNTHETIC:SELL:GUARD",
+                    100, 1520
+                )
+
+
 if __name__ == "__main__":
 
     unittest.main()
