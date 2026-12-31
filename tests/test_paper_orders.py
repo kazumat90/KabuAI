@@ -1966,6 +1966,301 @@ class PaperOrderTests(unittest.TestCase):
                 """, (order_id,))
 
 
+    def prepare_sell_position(self):
+
+        from paper_sell_database import init_sell_db
+        from paper_fill_engine import execute_synthetic_fill
+
+        self.prepare_execution(300)
+
+        execute_synthetic_fill(
+            1, "SYNTHETIC:SELL:PREPARE",
+            300, 1495
+        )
+
+        init_sell_db()
+
+
+    def make_sell_plan(self, quantity=100, suffix="A"):
+
+        from paper_sell_manager import create_sell_order
+
+        return create_sell_order(
+            symbol="5803",
+            quantity=quantity,
+            client_order_id=f"SYNTHETIC:SELL:{suffix}",
+            limit_price=1520
+        )
+
+
+    def test_sell_create_plan(self):
+
+        self.prepare_sell_position()
+
+        result = self.make_sell_plan()
+
+        self.assertEqual(result["status"], "CREATED")
+        self.assertEqual(result["reserved_quantity"], 0)
+        self.assertEqual(result["available_quantity"], 300)
+        self.assertFalse(result["order_allowed"])
+
+
+    def test_sell_activate(self):
+
+        from paper_sell_manager import activate_sell_order
+
+        self.prepare_sell_position()
+
+        order = self.make_sell_plan(200)
+
+        result = activate_sell_order(
+            order["sell_order_id"]
+        )
+
+        self.assertEqual(result["status"], "PENDING")
+        self.assertEqual(result["reserved_quantity"], 200)
+        self.assertEqual(result["available_quantity"], 100)
+
+
+    def test_sell_cancel_pending(self):
+
+        from paper_sell_manager import (
+            activate_sell_order,
+            cancel_sell_order
+        )
+
+        self.prepare_sell_position()
+
+        order_id = self.make_sell_plan(200)["sell_order_id"]
+
+        activate_sell_order(order_id)
+
+        result = cancel_sell_order(order_id)
+
+        self.assertEqual(result["status"], "CANCELLED")
+        self.assertEqual(result["reserved_quantity"], 0)
+        self.assertEqual(result["available_quantity"], 300)
+
+
+    def test_sell_cancel_created(self):
+
+        from paper_sell_manager import cancel_sell_order
+
+        self.prepare_sell_position()
+
+        order_id = self.make_sell_plan()["sell_order_id"]
+
+        result = cancel_sell_order(order_id)
+
+        self.assertEqual(result["status"], "CANCELLED")
+        self.assertEqual(result["available_quantity"], 300)
+
+
+    def test_sell_reservation_competition(self):
+
+        from paper_sell_manager import activate_sell_order
+
+        self.prepare_sell_position()
+
+        first = self.make_sell_plan(200, "A")
+        second = self.make_sell_plan(200, "B")
+
+        a = activate_sell_order(first["sell_order_id"])
+        b = activate_sell_order(second["sell_order_id"])
+
+        self.assertEqual(a["status"], "PENDING")
+        self.assertEqual(b["status"], "REJECTED")
+        self.assertEqual(b["total_reserved_quantity"], 200)
+        self.assertEqual(b["available_quantity"], 100)
+
+
+    def test_sell_multiple_reservations(self):
+
+        from paper_sell_manager import activate_sell_order
+
+        self.prepare_sell_position()
+
+        first = self.make_sell_plan(200, "A")
+        second = self.make_sell_plan(100, "B")
+
+        activate_sell_order(first["sell_order_id"])
+
+        result = activate_sell_order(
+            second["sell_order_id"]
+        )
+
+        self.assertEqual(result["status"], "PENDING")
+        self.assertEqual(result["total_reserved_quantity"], 300)
+        self.assertEqual(result["available_quantity"], 0)
+
+
+    def test_sell_oversell_rejected(self):
+
+        self.prepare_sell_position()
+
+        with self.assertRaises(PaperOrderError):
+
+            self.make_sell_plan(400)
+
+
+    def test_sell_invalid_unit(self):
+
+        self.prepare_sell_position()
+
+        with self.assertRaises(PaperOrderError):
+
+            self.make_sell_plan(50)
+
+
+    def test_sell_duplicate_order(self):
+
+        self.prepare_sell_position()
+
+        self.make_sell_plan()
+
+        with self.assertRaises(PaperOrderError):
+
+            self.make_sell_plan()
+
+
+    def test_sell_duplicate_activation(self):
+
+        from paper_sell_manager import activate_sell_order
+
+        self.prepare_sell_position()
+
+        order_id = self.make_sell_plan()["sell_order_id"]
+
+        activate_sell_order(order_id)
+
+        with self.assertRaises(PaperOrderError):
+
+            activate_sell_order(order_id)
+
+
+    def test_sell_account_unchanged(self):
+
+        from paper_sell_manager import (
+            activate_sell_order,
+            cancel_sell_order
+        )
+
+        from paper_portfolio import get_positions
+
+        self.prepare_sell_position()
+
+        before = (
+            get_account(),
+            get_ledger(),
+            get_positions()
+        )
+
+        order_id = self.make_sell_plan()["sell_order_id"]
+
+        activate_sell_order(order_id)
+        cancel_sell_order(order_id)
+
+        after = (
+            get_account(),
+            get_ledger(),
+            get_positions()
+        )
+
+        self.assertEqual(before, after)
+
+
+    def test_sell_event_history(self):
+
+        from paper_sell_manager import (
+            activate_sell_order,
+            cancel_sell_order
+        )
+
+        self.prepare_sell_position()
+
+        order_id = self.make_sell_plan()["sell_order_id"]
+
+        activate_sell_order(order_id)
+        cancel_sell_order(order_id)
+
+        with database.connect_db() as conn:
+
+            rows = conn.execute("""
+                SELECT new_status
+                FROM paper_sell_events
+                WHERE sell_order_id = ?
+                ORDER BY id
+            """, (order_id,)).fetchall()
+
+        self.assertEqual(
+            [row["new_status"] for row in rows],
+            ["CREATED", "PENDING", "CANCELLED"]
+        )
+
+
+    def test_sell_activation_rollback(self):
+
+        from paper_sell_manager import activate_sell_order
+        from paper_sell_orders import get_sell_orders
+
+        self.prepare_sell_position()
+
+        order_id = self.make_sell_plan()["sell_order_id"]
+
+        before = get_sell_orders()
+
+        with patch(
+            "paper_sell_manager.record_event",
+            side_effect=RuntimeError("Synthetic failure")
+        ):
+
+            with self.assertRaises(RuntimeError):
+
+                activate_sell_order(order_id)
+
+        self.assertEqual(get_sell_orders(), before)
+
+
+    def test_sell_production_guard(self):
+
+        self.prepare_sell_position()
+
+        with patch(
+            "paper_fill_engine.PRODUCTION_DB",
+            database.DB_PATH.resolve()
+        ):
+
+            with self.assertRaises(PaperOrderError):
+
+                self.make_sell_plan()
+
+
+    def test_sell_integrity_overreservation(self):
+
+        from paper_sell_manager import activate_sell_order
+        from paper_sell_orders import check_sell_integrity
+
+        self.prepare_sell_position()
+
+        first = self.make_sell_plan(200, "A")
+        second = self.make_sell_plan(200, "B")
+
+        activate_sell_order(first["sell_order_id"])
+
+        with database.connect_db() as conn:
+
+            conn.execute("""
+                UPDATE paper_sell_orders
+                SET status = 'PENDING',
+                    reserved_quantity = quantity
+                WHERE id = ?
+            """, (second["sell_order_id"],))
+
+        with self.assertRaises(PaperOrderError):
+
+            check_sell_integrity()
+
+
 if __name__ == "__main__":
 
     unittest.main()
