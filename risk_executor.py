@@ -8,6 +8,10 @@ from config import Config
 from risk_config import RiskConfig as C
 from risk_manager import evaluate_trade
 
+from paper_risk_context import (
+    get_market_risk_context
+)
+
 from market_execution_guard import (
     validate_market_source
 )
@@ -212,9 +216,23 @@ def run_risk(ai_run_id=None, mode="REVIEW"):
 
     settings = get_settings()
 
-    capital = Decimal(
-        str(C.INITIAL_CAPITAL)
-    )
+    context = None
+
+    if mode == "MARKET":
+
+        context = get_market_risk_context()
+
+        capital = Decimal(
+            str(context["equity"])
+        )
+
+        settings["account_context"] = context
+
+    else:
+
+        capital = Decimal(
+            str(C.INITIAL_CAPITAL)
+        )
 
     run_id = start_risk_run(
         pipeline["id"],
@@ -229,8 +247,28 @@ def run_risk(ai_run_id=None, mode="REVIEW"):
         cash = capital
         exposure = Decimal("0")
         risk_used = Decimal("0")
-
         positions = 0
+
+        if context is not None:
+
+            cash = Decimal(
+                str(context["available_cash"])
+            )
+
+            exposure = Decimal(
+                str(context["current_exposure"])
+            )
+
+            risk_used = Decimal(
+                str(context["daily_risk_used"])
+            )
+
+            positions = context["position_count"]
+
+        initial_exposure = exposure
+        initial_risk_used = risk_used
+
+        approved_count = 0
         items = []
 
         for decision in buys:
@@ -245,7 +283,24 @@ def run_risk(ai_run_id=None, mode="REVIEW"):
                 "position_count": positions
             }
 
-            if mode == "MARKET":
+            if (
+                context is not None
+                and not context["eligible"]
+            ):
+
+                item = {
+                    "symbol": stock["symbol"],
+                    "name": stock["name"],
+                    "mode": "PAPER_MARKET_PLAN",
+                    "status": "REJECTED",
+                    "quantity": 0,
+                    "order_allowed": False,
+                    "reasons": list(
+                        context["blocking_reasons"]
+                    )
+                }
+
+            elif mode == "MARKET":
 
                 item = evaluate_latest_market(
                     stock=stock,
@@ -283,6 +338,7 @@ def run_risk(ai_run_id=None, mode="REVIEW"):
                 exposure += investment
                 risk_used += loss
                 positions += 1
+                approved_count += 1
 
             items.append(item)
 
@@ -293,11 +349,18 @@ def run_risk(ai_run_id=None, mode="REVIEW"):
             "mode": mode,
             "initial_capital": float(capital),
             "buy_count": len(buys),
-            "approved_count": positions,
-            "rejected_count": len(buys) - positions,
-            "total_investment": float(exposure),
+            "approved_count": approved_count,
+            "rejected_count": len(buys) - approved_count,
+            "total_investment": float(
+                exposure - initial_exposure
+            ),
             "remaining_cash": float(cash),
-            "total_estimated_risk": float(risk_used),
+            "total_estimated_risk": float(
+                risk_used - initial_risk_used
+            ),
+            "projected_total_exposure": float(exposure),
+            "projected_daily_risk_used": float(risk_used),
+            "account_context": context,
             "order_allowed": False,
             "items": items
         }
