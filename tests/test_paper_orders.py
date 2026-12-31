@@ -1837,6 +1837,135 @@ class PaperOrderTests(unittest.TestCase):
         verify()
 
 
+    def seed_sell_order(self):
+
+        from paper_sell_database import init_sell_db
+
+        self.seed_fill()
+        init_sell_db()
+
+        with database.connect_db() as conn:
+
+            cursor = conn.execute("""
+                INSERT INTO paper_sell_orders (
+                    account_id,
+                    symbol,
+                    exchange,
+                    client_order_id,
+                    quantity,
+                    order_type,
+                    limit_price,
+                    reason,
+                    status,
+                    created_at,
+                    updated_at
+                )
+                VALUES (
+                    1, '5803', 1,
+                    'TEST:SELL:1',
+                    100, 'LIMIT', 255000,
+                    'MANUAL', 'CREATED', ?, ?
+                )
+            """, (
+                self.timestamp,
+                self.timestamp
+            ))
+
+            return cursor.lastrowid
+
+
+    def test_sell_database_initialize(self):
+
+        from paper_sell_database import init_sell_db
+
+        init_sell_db()
+        init_sell_db()
+
+        with database.connect_db() as conn:
+
+            tables = {
+                row["name"]
+                for row in conn.execute("""
+                    SELECT name
+                    FROM sqlite_master
+                    WHERE type = 'table'
+                """)
+            }
+
+        self.assertIn("paper_sell_orders", tables)
+        self.assertIn("paper_sell_fills", tables)
+        self.assertIn("paper_sell_events", tables)
+
+
+    def test_sell_order_storage(self):
+
+        order_id = self.seed_sell_order()
+
+        with database.connect_db() as conn:
+
+            row = conn.execute("""
+                SELECT *
+                FROM paper_sell_orders
+                WHERE id = ?
+            """, (order_id,)).fetchone()
+
+        self.assertEqual(row["quantity"], 100)
+        self.assertEqual(row["reserved_quantity"], 0)
+        self.assertEqual(row["status"], "CREATED")
+        self.assertEqual(row["mode"], "PAPER")
+
+
+    def test_sell_order_invalid_reservation(self):
+
+        import sqlite3
+
+        order_id = self.seed_sell_order()
+
+        with self.assertRaises(sqlite3.IntegrityError):
+
+            with database.connect_db() as conn:
+
+                conn.execute("""
+                    UPDATE paper_sell_orders
+                    SET reserved_quantity = 200
+                    WHERE id = ?
+                """, (order_id,))
+
+
+    def test_sell_order_invalid_status(self):
+
+        import sqlite3
+
+        order_id = self.seed_sell_order()
+
+        with self.assertRaises(sqlite3.IntegrityError):
+
+            with database.connect_db() as conn:
+
+                conn.execute("""
+                    UPDATE paper_sell_orders
+                    SET status = 'FILLED'
+                    WHERE id = ?
+                """, (order_id,))
+
+
+    def test_sell_order_invalid_position(self):
+
+        import sqlite3
+
+        order_id = self.seed_sell_order()
+
+        with self.assertRaises(sqlite3.IntegrityError):
+
+            with database.connect_db() as conn:
+
+                conn.execute("""
+                    UPDATE paper_sell_orders
+                    SET symbol = '9999'
+                    WHERE id = ?
+                """, (order_id,))
+
+
 if __name__ == "__main__":
 
     unittest.main()
