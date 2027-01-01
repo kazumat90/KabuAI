@@ -1,3 +1,4 @@
+from paper_quote_identity import make_quote_key
 import hashlib
 import json
 
@@ -13,24 +14,7 @@ from pipeline_lock import exclusive_operation
 
 def quote_key(board):
 
-    level = board["Sell1"]
-
-    from paper_risk_snapshot import normalize_time
-
-    payload = [
-        board["Symbol"],
-        board["Exchange"],
-        normalize_time(level["Time"]).isoformat(),
-        to_minor(level["Price"]),
-        int(level["Qty"])
-    ]
-
-    digest = hashlib.sha256(
-        json.dumps(payload).encode("utf-8")
-    ).hexdigest()
-
-    return "PAPER_BOARD:" + digest
-
+    return make_quote_key(board, "BUY")
 
 @exclusive_operation
 def execute_board_buy(order_id, board):

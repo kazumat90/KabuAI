@@ -3982,7 +3982,96 @@ class PaperOrderTests(unittest.TestCase):
         self.assertEqual(get_exit_positions(), [])
 
 
+
+    def test_buy_engine_rejects_forged_quote_key(self):
+
+        from paper_fill_engine import apply_buy_fill
+        from unittest.mock import patch
+        from market_calendar import japan_time
+
+        self.prepare_execution(300)
+
+        board = self.make_live_test_board(
+            1495, 1494, 100
+        )
+
+        before = get_account()
+
+        with patch(
+            "paper_board_validation.validate_board",
+            return_value=japan_time()
+        ):
+
+            with self.assertRaises(PaperOrderError):
+
+                with database.connect_db() as conn:
+
+                    conn.execute("BEGIN IMMEDIATE")
+
+                    apply_buy_fill(
+                        conn,
+                        1,
+                        "PAPER_BOARD:" + "0" * 64,
+                        100,
+                        1495,
+                        board=board
+                    )
+
+        self.assertEqual(get_account(), before)
+
+        with database.connect_db() as conn:
+
+            count = conn.execute(
+                "SELECT COUNT(*) FROM paper_fills"
+            ).fetchone()[0]
+
+        self.assertEqual(count, 0)
+
+
+    def test_sell_engine_rejects_forged_quote_key(self):
+
+        from paper_sell_engine import execute_sell_fill
+        from unittest.mock import patch
+        from market_calendar import japan_time
+
+        self.prepare_sell_position()
+
+        order_id = self.create_market_exit(
+            "5803", 300, "FORGED_KEY"
+        )
+
+        board = self.make_live_test_board(
+            1521, 1520, 100
+        )
+
+        before = get_account()
+
+        with patch(
+            "paper_board_validation.validate_board",
+            return_value=japan_time()
+        ):
+
+            with self.assertRaises(PaperOrderError):
+
+                execute_sell_fill(
+                    order_id,
+                    "PAPER_BOARD:SELL:" + "0" * 64,
+                    100,
+                    1520,
+                    board=board
+                )
+
+        self.assertEqual(get_account(), before)
+
+        with database.connect_db() as conn:
+
+            count = conn.execute(
+                "SELECT COUNT(*) FROM paper_sell_fills"
+            ).fetchone()[0]
+
+        self.assertEqual(count, 0)
+
+
 if __name__ == "__main__":
 
     unittest.main()
-

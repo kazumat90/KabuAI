@@ -1,3 +1,4 @@
+from paper_quote_identity import validate_quote_identity
 import json
 import re
 import tempfile
@@ -266,6 +267,13 @@ def apply_buy_fill(
         from paper_board_validation import validate_board
 
         current = validate_board(order["symbol"], board)
+
+        validate_quote_identity(
+            board,
+            "BUY",
+            execution_key,
+            order
+        )
 
         level = board["Sell1"]
 

@@ -1,3 +1,4 @@
+from paper_quote_identity import validate_quote_identity
 import json
 import re
 
@@ -167,6 +168,13 @@ def execute_sell_fill(
             from paper_risk_snapshot import normalize_time
 
             validate_board(order["symbol"], board)
+
+            validate_quote_identity(
+                board,
+                "SELL",
+                execution_key,
+                order
+            )
 
             level = board["Buy1"]
 

@@ -80,13 +80,13 @@ class PaperMonitorTests(unittest.TestCase):
             quote_key(self.board.copy())
         )
 
-    def test_changed_quote_new_key(self):
+    def test_changed_quantity_same_key(self):
 
         old = quote_key(self.board)
 
         self.board["Sell1"]["Qty"] = 300
 
-        self.assertNotEqual(
+        self.assertEqual(
             old, quote_key(self.board)
         )
 
