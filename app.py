@@ -1,4 +1,4 @@
-﻿from flask import Flask, render_template, jsonify, request
+from flask import Flask, render_template, jsonify, request
 from datetime import datetime
 from config import Config
 from kabu_api import kabu_api, KabuAPIError
@@ -624,19 +624,37 @@ def risk_history_api():
     })
 
 
+from paper_dashboard import get_paper_dashboard
+
+
+@app.get("/paper")
+def paper_page():
+
+    return render_template("paper.html")
+
+
+@app.get("/api/paper/dashboard")
+def paper_dashboard_api():
+
+    try:
+
+        return jsonify(
+            get_paper_dashboard()
+        )
+
+    except Exception:
+
+        app.logger.exception("Paper dashboard failed")
+
+        return jsonify({
+            "success": False,
+            "message": "仮想口座情報の取得に失敗しました"
+        }), 500
+
+
 if __name__ == "__main__":
     app.run(
         host="127.0.0.1",
         port=8000,
         debug=False
     )
-
-
-
-
-
-
-
-
-
-

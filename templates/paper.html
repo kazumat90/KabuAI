@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+    <title>KabuAI - 仮想売買</title>
+
+    <link rel="stylesheet"
+          href="/static/css/paper.css">
+</head>
+
+<body>
+
+<header>
+    <div class="brand">KabuAI</div>
+
+    <nav>
+        <a href="/">銘柄分析</a>
+        <a href="/paper" class="active">仮想売買</a>
+    </nav>
+
+    <span class="mode">PAPER</span>
+</header>
+
+<main>
+
+    <div class="page-heading">
+        <div>
+            <h1>仮想売買ダッシュボード</h1>
+            <p id="updated">データ取得中...</p>
+        </div>
+
+        <button id="refresh">更新</button>
+    </div>
+
+    <div id="error" hidden></div>
+
+    <div class="metrics">
+
+        <article>
+            <label>総資産（簿価）</label>
+            <strong id="equity">--</strong>
+        </article>
+
+        <article>
+            <label>現金残高</label>
+            <strong id="cash">--</strong>
+        </article>
+
+        <article>
+            <label>買付余力</label>
+            <strong id="available">--</strong>
+        </article>
+
+        <article>
+            <label>拘束資金</label>
+            <strong id="reserved">--</strong>
+        </article>
+
+        <article>
+            <label>累積実現損益</label>
+            <strong id="pnl">--</strong>
+        </article>
+
+        <article>
+            <label>本日実現損益</label>
+            <strong id="daily-pnl">--</strong>
+        </article>
+
+    </div>
+
+    <section>
+        <h2>現金残高推移</h2>
+
+        <canvas id="cash-chart"></canvas>
+
+        <p class="muted">
+            資金台帳に基づく現金残高です。
+            保有株式の時価は含みません。
+        </p>
+    </section>
+
+    <section>
+        <h2>保有株式</h2>
+        <div id="positions"></div>
+    </section>
+
+    <section>
+        <h2>買付注文</h2>
+        <div id="buy-orders"></div>
+    </section>
+
+    <section>
+        <h2>売却注文</h2>
+        <div id="sell-orders"></div>
+    </section>
+
+    <section>
+        <h2>約定履歴</h2>
+        <div id="fills"></div>
+    </section>
+
+    <section>
+        <h2>資金台帳</h2>
+        <div id="ledger"></div>
+    </section>
+
+</main>
+
+<script src="/static/js/paper.js"></script>
+
+</body>
+</html>

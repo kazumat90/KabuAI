@@ -3494,6 +3494,90 @@ class PaperOrderTests(unittest.TestCase):
         self.assertFalse(second["matched"])
 
 
+    def test_dashboard_initial_account(self):
+
+        from paper_sell_database import init_sell_db
+        from paper_dashboard import get_paper_dashboard
+
+        init_sell_db()
+
+        result = get_paper_dashboard()
+
+        self.assertTrue(result["success"])
+        self.assertEqual(
+            result["account"]["book_equity"],
+            500000
+        )
+        self.assertEqual(result["positions"], [])
+        self.assertEqual(result["fills"], [])
+        self.assertFalse(result["order_allowed"])
+
+    def test_dashboard_open_position(self):
+
+        from paper_dashboard import get_paper_dashboard
+
+        self.prepare_sell_position()
+
+        result = get_paper_dashboard()
+
+        self.assertEqual(len(result["positions"]), 1)
+
+        position = result["positions"][0]
+
+        self.assertEqual(position["quantity"], 300)
+        self.assertEqual(position["average_price"], 1495)
+        self.assertEqual(position["acquisition_cost"], 448500)
+        self.assertEqual(result["fills"][0]["side"], "BUY")
+
+    def test_dashboard_closed_position(self):
+
+        from paper_dashboard import get_paper_dashboard
+        from paper_sell_engine import execute_synthetic_sell
+
+        self.prepare_sell_position()
+
+        order_id = self.create_market_exit(
+            "5803", 300, "DASHBOARD"
+        )
+
+        execute_synthetic_sell(
+            order_id,
+            "SYNTHETIC:SELL:DASHBOARD",
+            300,
+            1520
+        )
+
+        result = get_paper_dashboard()
+
+        self.assertEqual(result["positions"], [])
+        self.assertEqual(
+            result["account"]["cash_balance"],
+            507500
+        )
+        self.assertEqual(
+            result["account"]["realized_pnl"],
+            7500
+        )
+        self.assertEqual(len(result["fills"]), 2)
+
+    def test_dashboard_read_only(self):
+
+        from paper_dashboard import get_paper_dashboard
+        from database import connect_db
+
+        self.prepare_sell_position()
+
+        with connect_db() as conn:
+            before = list(conn.iterdump())
+
+        get_paper_dashboard()
+
+        with connect_db() as conn:
+            after = list(conn.iterdump())
+
+        self.assertEqual(before, after)
+
+
 if __name__ == "__main__":
 
     unittest.main()
