@@ -3578,6 +3578,167 @@ class PaperOrderTests(unittest.TestCase):
         self.assertEqual(before, after)
 
 
+    def make_valuation_fixture(self):
+
+        return {
+            "symbol": "5803",
+            "exchange": 1,
+            "quantity": 300,
+            "valuation_ready": True,
+            "current_price": 1520,
+            "acquisition_cost": 448500,
+            "market_value": 456000,
+            "unrealized_pnl": 7500,
+            "unrealized_pnl_rate": 1.6722
+        }
+
+    def test_valuation_flat_account(self):
+
+        from paper_sell_database import init_sell_db
+        from paper_valuation_database import save_valuation
+        from paper_dashboard import get_paper_dashboard
+
+        init_sell_db()
+
+        save_valuation([])
+
+        result = get_paper_dashboard()
+
+        self.assertEqual(
+            result["account"]["market_equity"],
+            500000
+        )
+
+        self.assertEqual(
+            result["account"]["valuation_status"],
+            "FLAT"
+        )
+
+    def test_valuation_open_position(self):
+
+        from paper_valuation_database import save_valuation
+        from paper_dashboard import get_paper_dashboard
+
+        self.prepare_sell_position()
+
+        save_valuation([
+            self.make_valuation_fixture()
+        ])
+
+        result = get_paper_dashboard()
+
+        self.assertEqual(
+            result["account"]["market_equity"],
+            507500
+        )
+
+        self.assertEqual(
+            result["account"]["unrealized_pnl"],
+            7500
+        )
+
+        self.assertEqual(
+            result["positions"][0]["current_price"],
+            1520
+        )
+
+    def test_valuation_missing_position(self):
+
+        from paper_valuation_database import save_valuation
+        from paper_dashboard import get_paper_dashboard
+
+        self.prepare_sell_position()
+
+        save_valuation([])
+
+        result = get_paper_dashboard()
+
+        self.assertIsNone(
+            result["account"]["market_equity"]
+        )
+
+        self.assertFalse(
+            result["valuation_history"][0]["valuation_ready"]
+        )
+
+    def test_valuation_invalid_quantity(self):
+
+        from paper_valuation_database import save_valuation
+
+        self.prepare_sell_position()
+
+        row = self.make_valuation_fixture()
+        row["quantity"] = 100
+
+        with self.assertRaises(ValueError):
+
+            save_valuation([row])
+
+    def test_valuation_stale_after_sell(self):
+
+        from paper_valuation_database import save_valuation
+        from paper_dashboard import get_paper_dashboard
+        from paper_sell_engine import execute_synthetic_sell
+
+        self.prepare_sell_position()
+
+        save_valuation([
+            self.make_valuation_fixture()
+        ])
+
+        order_id = self.create_market_exit(
+            "5803", 100, "VALUATION"
+        )
+
+        execute_synthetic_sell(
+            order_id,
+            "SYNTHETIC:SELL:VALUATION",
+            100,
+            1520
+        )
+
+        result = get_paper_dashboard()
+
+        self.assertEqual(
+            result["account"]["valuation_status"],
+            "STALE"
+        )
+
+        self.assertIsNone(
+            result["account"]["market_equity"]
+        )
+
+    def test_valuation_expired_snapshot(self):
+
+        from paper_valuation_database import save_valuation
+        from paper_dashboard import get_paper_dashboard
+        from database import connect_db
+
+        self.prepare_sell_position()
+
+        save_valuation([
+            self.make_valuation_fixture()
+        ])
+
+        with connect_db() as conn:
+
+            conn.execute("""
+                UPDATE paper_valuation_snapshots
+                SET captured_at = ?
+            """, ("2020-01-01T10:00:00+09:00",))
+
+        result = get_paper_dashboard()
+
+        self.assertEqual(
+            result["account"]["valuation_status"],
+            "STALE"
+        )
+
+        self.assertIsNone(
+            result["positions"][0]["current_price"]
+        )
+
+
 if __name__ == "__main__":
 
     unittest.main()

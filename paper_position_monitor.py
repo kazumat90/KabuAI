@@ -1,3 +1,4 @@
+from paper_valuation_database import save_valuation
 from database import connect_db
 from paper_config import PaperConfig as C
 from paper_database import from_minor
@@ -51,6 +52,8 @@ def monitor_positions_once():
         ]
 
     if not orders and not positions:
+
+        save_valuation([])
 
         return {
             "status": "NO_POSITIONS",
@@ -141,6 +144,8 @@ def monitor_positions_once():
             })
 
             errors.append(str(error))
+
+    save_valuation(valuations)
 
     ready = all(
         row["valuation_ready"]

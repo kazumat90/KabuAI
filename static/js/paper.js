@@ -93,7 +93,7 @@ function renderTable(id, columns, rows) {
                 ? column[2](value)
                 : value ?? "--";
 
-            if (column[1] === "realized_pnl") {
+            if (["realized_pnl", "unrealized_pnl"].includes(column[1])) {
 
                 td.className = value > 0
                     ? "positive"
@@ -108,9 +108,9 @@ function renderTable(id, columns, rows) {
     container.appendChild(wrapper);
 }
 
-function drawChart(ledger) {
+function drawChart(ledger, canvasId = "cash-chart") {
 
-    const canvas = $("cash-chart");
+    const canvas = $(canvasId);
     const ctx = canvas.getContext("2d");
 
     const width = canvas.clientWidth;
@@ -220,6 +220,23 @@ async function refresh() {
 
         const account = data.account;
 
+        setMoney("market-equity", account.market_equity);
+        setMoney("market-value", account.market_value);
+        setMoney("unrealized-pnl", account.unrealized_pnl, true);
+
+        const valuationLabels = {
+            CURRENT: "最新時価評価",
+            FLAT: "保有株式なし",
+            STALE: "時価評価の更新待ち",
+            UNAVAILABLE: "時価評価データなし"
+        };
+
+        $("valuation-status").textContent =
+            (valuationLabels[account.valuation_status] || "--")
+            + (account.valuation_at
+                ? " / " + dateTime(account.valuation_at)
+                : "");
+
         setMoney("equity", account.book_equity);
         setMoney("cash", account.cash_balance);
         setMoney("available", account.available_cash);
@@ -232,7 +249,14 @@ async function refresh() {
             ["名称", "symbol_name"],
             ["数量", "quantity"],
             ["平均取得単価", "average_price", money],
-            ["取得原価", "acquisition_cost", money]
+            ["取得原価", "acquisition_cost", money],
+            ["現在値", "current_price", money],
+            ["時価", "market_value", money],
+            ["含み損益", "unrealized_pnl", money],
+            ["損益率", "unrealized_pnl_rate",
+                value => value == null
+                    ? "--"
+                    : value.toFixed(2) + "%"]
         ], data.positions);
 
         renderTable("buy-orders", [
@@ -275,6 +299,17 @@ async function refresh() {
         ], data.ledger);
 
         drawChart(data.ledger);
+
+        const equityHistory = (
+            data.valuation_history || []
+        ).filter(row =>
+            row.valuation_ready
+            && row.market_equity != null
+        ).map(row => ({
+            balance_after: row.market_equity
+        }));
+
+        drawChart(equityHistory, "equity-chart");
 
         $("updated").textContent =
             "最終更新: " + dateTime(account.snapshot_at);

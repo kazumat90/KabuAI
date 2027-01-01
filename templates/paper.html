@@ -39,6 +39,21 @@
     <div class="metrics">
 
         <article>
+            <label>時価総資産</label>
+            <strong id="market-equity">--</strong>
+        </article>
+
+        <article>
+            <label>保有株式時価</label>
+            <strong id="market-value">--</strong>
+        </article>
+
+        <article>
+            <label>含み損益</label>
+            <strong id="unrealized-pnl">--</strong>
+        </article>
+
+        <article>
             <label>総資産（簿価）</label>
             <strong id="equity">--</strong>
         </article>
@@ -69,6 +84,16 @@
         </article>
 
     </div>
+
+    <section>
+        <h2>時価総資産推移</h2>
+
+        <canvas id="equity-chart"></canvas>
+
+        <p id="valuation-status" class="muted">
+            時価評価データなし
+        </p>
+    </section>
 
     <section>
         <h2>現金残高推移</h2>

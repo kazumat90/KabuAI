@@ -1,3 +1,4 @@
+from paper_dashboard_valuation import attach_valuation
 from database import connect_db
 from paper_config import PaperConfig as C
 from paper_database import from_minor
@@ -144,8 +145,13 @@ def get_paper_dashboard():
             """, (C.ACCOUNT_ID,))
         ]
 
+        valuation_history = attach_valuation(
+            conn, account, positions
+        )
+
         return {
             "success": True,
+            "valuation_history": valuation_history,
             "mode": "PAPER",
             "account": account,
             "positions": positions,
