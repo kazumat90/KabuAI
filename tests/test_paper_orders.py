@@ -1,4 +1,4 @@
-import json
+﻿import json
 import tempfile
 import unittest
 
@@ -3739,6 +3739,188 @@ class PaperOrderTests(unittest.TestCase):
         )
 
 
+
+    def test_service_database_submission(self):
+
+        from paper_order_service import submit_paper_orders
+
+        result = submit_paper_orders(1)
+
+        self.assertEqual(result["mode"], "PAPER")
+        self.assertEqual(result["created_count"], 1)
+        self.assertEqual(result["pending_count"], 1)
+        self.assertEqual(result["rejected_count"], 0)
+        self.assertFalse(result["order_allowed"])
+
+        account = get_account()
+
+        self.assertEqual(account["cash_balance"], 500000)
+        self.assertEqual(account["reserved_cash"], 252850)
+        self.assertEqual(account["available_cash"], 247150)
+
+        orders = get_orders()
+
+        self.assertEqual(len(orders), 1)
+        self.assertEqual(orders[0]["status"], "PENDING")
+
+
+    def test_service_database_duplicate(self):
+
+        from paper_order_service import submit_paper_orders
+
+        submit_paper_orders(1)
+
+        before = get_account()
+
+        with self.assertRaises(PaperOrderError):
+
+            submit_paper_orders(1)
+
+        self.assertEqual(len(get_orders()), 1)
+        self.assertEqual(get_account(), before)
+
+
+    def test_service_database_zero_approved(self):
+
+        from paper_order_service import submit_paper_orders
+
+        with database.connect_db() as conn:
+
+            conn.execute("""
+                UPDATE risk_runs
+                SET approved_count = 0
+            """)
+
+            conn.execute("""
+                UPDATE risk_items
+                SET status = 'REJECTED'
+            """)
+
+        result = submit_paper_orders(1)
+
+        self.assertEqual(result["created_count"], 0)
+        self.assertEqual(result["pending_count"], 0)
+        self.assertEqual(get_orders(), [])
+        self.assertEqual(get_account()["reserved_cash"], 0)
+
+
+    def test_service_database_risk_rejected(self):
+
+        from paper_order_service import submit_paper_orders
+
+        with database.connect_db() as conn:
+
+            row = conn.execute("""
+                SELECT result_json
+                FROM risk_items
+                WHERE id = 1
+            """).fetchone()
+
+            item = json.loads(row["result_json"])
+
+            item["stop_price"] = 2400
+
+            conn.execute("""
+                UPDATE risk_items
+                SET stop_price = 2400,
+                    result_json = ?
+                WHERE id = 1
+            """, (json.dumps(item),))
+
+        with self.assertRaises(PaperOrderError):
+
+            submit_paper_orders(1)
+
+        self.assertEqual(get_orders(), [])
+        self.assertEqual(get_account()["reserved_cash"], 0)
+
+
+    def verify_current_test_database(self):
+
+        from verification_database import verify_database
+
+        with database.connect_db() as conn:
+
+            conn.execute("PRAGMA query_only = ON")
+            conn.execute("BEGIN")
+
+            return verify_database(conn)
+
+
+    def test_verification_pending_account(self):
+
+        from paper_order_service import submit_paper_orders
+
+        submit_paper_orders(1)
+
+        result = self.verify_current_test_database()
+
+        self.assertEqual(result["pending_buy_count"], 1)
+        self.assertEqual(result["position_count"], 0)
+        self.assertEqual(result["account_integrity"], "PASS")
+        self.assertEqual(result["accounting_conservation"], "PASS")
+
+
+    def test_verification_open_account(self):
+
+        self.prepare_sell_position()
+
+        result = self.verify_current_test_database()
+
+        self.assertEqual(result["position_count"], 1)
+        self.assertEqual(result["table_counts"]["paper_fills"], 1)
+        self.assertEqual(result["portfolio_integrity"], "PASS")
+
+
+    def test_verification_closed_account(self):
+
+        from paper_sell_engine import execute_synthetic_sell
+
+        self.prepare_sell_position()
+
+        order_id = self.create_market_exit(
+            "5803", 300, "VERIFY"
+        )
+
+        execute_synthetic_sell(
+            order_id,
+            "SYNTHETIC:SELL:VERIFY",
+            300,
+            1520
+        )
+
+        result = self.verify_current_test_database()
+
+        self.assertEqual(result["position_count"], 0)
+        self.assertEqual(result["table_counts"]["paper_fills"], 1)
+        self.assertEqual(result["table_counts"]["paper_sell_fills"], 1)
+        self.assertEqual(result["accounting_conservation"], "PASS")
+
+        account = get_account()
+
+        self.assertEqual(account["cash_balance"], 507500)
+        self.assertEqual(account["realized_pnl"], 7500)
+
+
+    def test_verification_corrupted_account(self):
+
+        from paper_order_manager import PaperOrderError
+
+        self.prepare_sell_position()
+
+        with database.connect_db() as conn:
+
+            conn.execute("""
+                UPDATE paper_accounts
+                SET cash_balance = cash_balance + 100
+            """)
+
+        with self.assertRaises(PaperOrderError):
+
+            self.verify_current_test_database()
+
+
 if __name__ == "__main__":
 
     unittest.main()
+
