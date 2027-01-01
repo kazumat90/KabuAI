@@ -1,0 +1,510 @@
+[
+    {
+        "path":  "ai_analyzer.py",
+        "sha256":  "d1cfdae3692b424f1583e780e29d5ec9cffc093864ab3c001c3ee6bbd1330927"
+    },
+    {
+        "path":  "ai_config.py",
+        "sha256":  "d1b3010f0e8da7a939162db708fb60fc446fd7846d41b1b60e791258c8bc836d"
+    },
+    {
+        "path":  "ai_database.py",
+        "sha256":  "c03b72787e7c576d45b5aab7cc72bec008a39c3ef5f2224d1e1f73e86b8c060a"
+    },
+    {
+        "path":  "ai_evidence.py",
+        "sha256":  "b19c7862a81365350e43ccd895965ec883e93fa2b82b5bd99943533e17f29d43"
+    },
+    {
+        "path":  "ai_manager.py",
+        "sha256":  "4e8171b37a7171610dbba176434e126e2ef2b64f1e3178c19af92e63fb6bbf90"
+    },
+    {
+        "path":  "app.py",
+        "sha256":  "7400f9873867e75df50e6b6521970bd4431f9f5dd9eab78ec2e6b2f39914b6ac"
+    },
+    {
+        "path":  "candidate_selector.py",
+        "sha256":  "55bc1254c0e96084285a7ed0955d6c421c1a13d0a9548945ac679155337c7431"
+    },
+    {
+        "path":  "config.py",
+        "sha256":  "8e1bbf24a4fcec3f42b2791af939ed13f11d6c00bb9fbeba97276976f9cddeb1"
+    },
+    {
+        "path":  "database.py",
+        "sha256":  "9b5573e3dfce98711fb5432e1dd86cc178a9a9fb51b58473f8c8c6f47a87f8aa"
+    },
+    {
+        "path":  "history_batch.py",
+        "sha256":  "76c867b91c7780b43059ee783c741f8ead0e0fef69b13714a986cceb38d6ba61"
+    },
+    {
+        "path":  "history_collector.py",
+        "sha256":  "3229210d4e8433480eadfe3c08013b4c999ffb07ff3e337bd1f5b77fe0b8710c"
+    },
+    {
+        "path":  "history_database.py",
+        "sha256":  "6cbe15d43fbace972d83938070ba71584326a353d1533822277593661a1b4e6a"
+    },
+    {
+        "path":  "history_provider.py",
+        "sha256":  "89719271d58f29ac1a585d4325bb72b89c871c913e859e0c6b25617a4b99e94e"
+    },
+    {
+        "path":  "history_validation.py",
+        "sha256":  "77f7dd351e05c3ed27dcd37f71a2db18578a4e38c0e8c91b95e3f45f54710c70"
+    },
+    {
+        "path":  "kabu_api.py",
+        "sha256":  "a6c692be9de37e963ee04a9fc11d769f89664682a01e711615e78cb46a0c4431"
+    },
+    {
+        "path":  "live_pipeline.py",
+        "sha256":  "301ff11e3c798808fb6ed24e275ffe5ec155544814283089b92d10539e8c4157"
+    },
+    {
+        "path":  "market_calendar.py",
+        "sha256":  "90e716d47643bbd831d2fc6e96aad5d7a6b572e2d8b79d9ff11df7b7b233dfcb"
+    },
+    {
+        "path":  "market_execution_guard.py",
+        "sha256":  "edf14279487e94ae1664eddae358e54bb8fc7c18b5c8137f34d9ab9c0aa8443f"
+    },
+    {
+        "path":  "market_risk.py",
+        "sha256":  "0d6fea55454499458316f52c45228d334b22098085be23d0835dce8072ecbdee"
+    },
+    {
+        "path":  "market_risk_collector.py",
+        "sha256":  "7c4f121b556a135aef2958068b714a88b4e2acb3b758b92cf578e0e20044324c"
+    },
+    {
+        "path":  "market_validator.py",
+        "sha256":  "2822b6a8c37f37c0b6c6cc2707171fa3ace97395b2b6a98732b8a7b110b0b96d"
+    },
+    {
+        "path":  "morning_pipeline.py",
+        "sha256":  "ae55d0149fc988b29fc96f3d201552030f6f7f5d1caa9bad5a848790679a12bc"
+    },
+    {
+        "path":  "morning_scanner.py",
+        "sha256":  "732aaf8cee4703bd349fbb96c95753b4564342cef96e6b83ca2a225ef774cc30"
+    },
+    {
+        "path":  "paper_account.py",
+        "sha256":  "69752ed59e2e0be4a0aa13271cab8821948da72c83fcd201f91e4e896a77bea9"
+    },
+    {
+        "path":  "paper_board_execution.py",
+        "sha256":  "c994013670265d311784bfa27d4003589f945c06803263e0b0860cf18698be61"
+    },
+    {
+        "path":  "paper_board_matcher.py",
+        "sha256":  "5f25bd60b017a1f982637764f3a26ccdc8128c9d54873221d5626985f0fb2726"
+    },
+    {
+        "path":  "paper_board_sell.py",
+        "sha256":  "b5de421f732990fb54d3c14978e4b712bfa5f75b129d3016d406a9e00df34b76"
+    },
+    {
+        "path":  "paper_board_validation.py",
+        "sha256":  "c6c6965c866c76453cee1f1c5872a576593c7e80dc25ae6daca93743a8d2a3d0"
+    },
+    {
+        "path":  "paper_config.py",
+        "sha256":  "511b8cdca094fc511c78244ad9f6429603484bd25f7b9a90fb5b0f99fef73af9"
+    },
+    {
+        "path":  "paper_dashboard.py",
+        "sha256":  "acb6627b7d440175cf76b924fac0017b8612c6c526bebb336c62fa3dcd684f6b"
+    },
+    {
+        "path":  "paper_dashboard_valuation.py",
+        "sha256":  "28947f812f51a6eee7652be319d4679969af3dc5950d4a4236ec4768232a5b9e"
+    },
+    {
+        "path":  "paper_database.py",
+        "sha256":  "c2fb9d19a2c31110665ad44c040edb725e6add5d7c9c8d6b9a573b3494cf2f25"
+    },
+    {
+        "path":  "paper_exit_positions.py",
+        "sha256":  "2b0790be41d260d13f174fb60ca65c6bb79dc0cbe28a298d974b1195660d561c"
+    },
+    {
+        "path":  "paper_exit_service.py",
+        "sha256":  "ed97e44c3daa29053fd54a8699a6521e1d6408ece8866a027d7d76e02bb3d83e"
+    },
+    {
+        "path":  "paper_exit_strategy.py",
+        "sha256":  "2f05df6b2ab59d9ef32133c6da41d2a75567a240c902c8545b6bee96f8fc1e26"
+    },
+    {
+        "path":  "paper_exposure_risk.py",
+        "sha256":  "72a0fdd56913132c7ccd44f487328a389feb02bf88fddbd98dc7c3a4a21baba2"
+    },
+    {
+        "path":  "paper_fill_database.py",
+        "sha256":  "078d2222ca369881a6ba4d3a99c3062f76aa76e7299fe9ee931f431575eca8b1"
+    },
+    {
+        "path":  "paper_fill_engine.py",
+        "sha256":  "9a4719c147e25ada68998b994e36d049fe09fac5caf1fa3f4b8b2464b9854dbe"
+    },
+    {
+        "path":  "paper_monitor.py",
+        "sha256":  "c76b9b15d71d8cbc52303946489ff2be6e0b46355d877f340023d5c9bfc5b3ce"
+    },
+    {
+        "path":  "paper_order_check.py",
+        "sha256":  "8aef5867d0aad22d3ecc6916f921600e2e95d1bfaad72466402f1e2221cd96d7"
+    },
+    {
+        "path":  "paper_order_database.py",
+        "sha256":  "e431abfbc7ac2c636b426626cc7eb31df42515b3277a71f46cc15e3741ed3958"
+    },
+    {
+        "path":  "paper_order_execution.py",
+        "sha256":  "914a3cc353654f37fc796baa0d39a6c58582540659958ffa9ad3a68e7caefc73"
+    },
+    {
+        "path":  "paper_order_manager.py",
+        "sha256":  "2b6172e91afc80ea9acd1d1ee3e72d6c967d0463751baa0554152982c46cfe6f"
+    },
+    {
+        "path":  "paper_order_revalidation.py",
+        "sha256":  "1a699e63ce8c67e7e1f018ff070d86cc5e07c6f84c900666d8b900de88ea57bc"
+    },
+    {
+        "path":  "paper_order_risk_guard.py",
+        "sha256":  "087f441d6ea70d84c984a5d051b14af48a362c11f4bb570ab49741e4cdb5709b"
+    },
+    {
+        "path":  "paper_order_service.py",
+        "sha256":  "42dd6f74ad876201a77b72ffe9816e39cabd18d1d136092b111c199c590f3504"
+    },
+    {
+        "path":  "paper_orders.py",
+        "sha256":  "71a4f4cd3a082a5be45997249d0bd6604fa96f10d500eadb815f91994ab769cc"
+    },
+    {
+        "path":  "paper_portfolio.py",
+        "sha256":  "4a636e604293f9d39fc7af2611061fd898315005c8b3d3547d1ddf9bd85d2be4"
+    },
+    {
+        "path":  "paper_portfolio_check.py",
+        "sha256":  "3e000b01a46b7c9011dcd2843a5b740f6390e63f68b038fb1ecd7a6f003ce013"
+    },
+    {
+        "path":  "paper_portfolio_integrity.py",
+        "sha256":  "9c899d0f4fec910c6222d1aa027d402fd1d449161fa705b8abc2abb9e1b73dfc"
+    },
+    {
+        "path":  "paper_portfolio_risk.py",
+        "sha256":  "a431894b751ba55ad2f1dbe5c0d2994d79221e60bcaa413f90f6ddae3f554d5a"
+    },
+    {
+        "path":  "paper_position_monitor.py",
+        "sha256":  "51720b2f6942114b4829e6da2e19a5dda199e50814d767746ff18d44d5a25d5e"
+    },
+    {
+        "path":  "paper_position_valuation.py",
+        "sha256":  "e4cb9251cc11818eb822b5073099a0651c86896e053c1b3ca920deb6630dfead"
+    },
+    {
+        "path":  "paper_quote_identity.py",
+        "sha256":  "9e3f2ada81148997c8cb74cef730d570c5d52761bce7295f4f4bc8545e92e748"
+    },
+    {
+        "path":  "paper_recovery_config.py",
+        "sha256":  "82bf1d54e4fa7081475decb493277b704f172d8d21164df74cc40e331656e8dc"
+    },
+    {
+        "path":  "paper_retry.py",
+        "sha256":  "3d35f636b9013d07757bdc8324de730223e026129ab77e7c072ff92e2393054f"
+    },
+    {
+        "path":  "paper_risk_account.py",
+        "sha256":  "be36a2bb4bb3b817c83f35b732604ce84cd1791c57159155a90cf957f8069bf6"
+    },
+    {
+        "path":  "paper_risk_context.py",
+        "sha256":  "996d3e5897fb09557ae10d15b79c85add2aa03e4d0a01193352b5491a348e463"
+    },
+    {
+        "path":  "paper_risk_snapshot.py",
+        "sha256":  "c6a5b0add5614c7e7b47f102758832989cbb68f0b49ec1f9a5ead5992d970f74"
+    },
+    {
+        "path":  "paper_sell_accounting.py",
+        "sha256":  "9cfaccc415f0c33b950fa4db7c9178df188df5c775f33f5b646ac8ad4406e78f"
+    },
+    {
+        "path":  "paper_sell_database.py",
+        "sha256":  "d5d5a17d13aa3c26d70128a4f3d5dfb7566c4ded2c65faf5df942f4b405ba51a"
+    },
+    {
+        "path":  "paper_sell_engine.py",
+        "sha256":  "cabcdf7e9d6b9901026e848c6fb928f0d418fe1a439438b70fb450c3179de3ce"
+    },
+    {
+        "path":  "paper_sell_manager.py",
+        "sha256":  "32b6c5e9f349ba0e3dcde1b9027b9b10143e3475590ea56bd7ef1ccd482edb0a"
+    },
+    {
+        "path":  "paper_sell_orders.py",
+        "sha256":  "5515b3cf1bd02982c3821f7deb36b92f682bc8a6060d5ef864da0b58c6dfad95"
+    },
+    {
+        "path":  "paper_session_summary.py",
+        "sha256":  "6c6221cd5a0582753633a9ef334c6265ace7585db66a26ca57f32164b1f6f3a3"
+    },
+    {
+        "path":  "paper_trade_replay.py",
+        "sha256":  "b709538f0c736a672994e3896a7164ea6f9a87265c0fe4c09d74cfbb892f7aa5"
+    },
+    {
+        "path":  "paper_trading_monitor.py",
+        "sha256":  "129a902bd16024fcc37b2791222164435a0cd6964d439e0e06e0cf75af6f2943"
+    },
+    {
+        "path":  "paper_valuation_database.py",
+        "sha256":  "8b83fd622091bc9a0dabec98565037ec09cc6c7e3fd1afa38e1c7373725f4853"
+    },
+    {
+        "path":  "pipeline_database.py",
+        "sha256":  "655f11afa594319f8be560c8f716f52084b1cc01dadfce20cbd9f376354a7efd"
+    },
+    {
+        "path":  "pipeline_lock.py",
+        "sha256":  "3ee4e63fb46347e6b96bdfe28ea54de9731e5c6789f7a6f4a065438e2de58a78"
+    },
+    {
+        "path":  "pipeline_manager.py",
+        "sha256":  "b3c02252a5fdfb8d88387470c76a306ef7b3b3b94d808e02aebd71c54906843c"
+    },
+    {
+        "path":  "recover_paper_session.py",
+        "sha256":  "859f2c487c57693074dae378d3e52786f718dd215d88c622f2d29fe6f294ea7c"
+    },
+    {
+        "path":  "requirements.txt",
+        "sha256":  "aaee31ef838083d7cddfb893b6d6eb92a4d0a81e386e37bfbc947bb41bb054a2"
+    },
+    {
+        "path":  "risk_config.py",
+        "sha256":  "5d22d6082424111914f951a9535ed6ac7ce8ebaa683c38862056a2acf742aa46"
+    },
+    {
+        "path":  "risk_database.py",
+        "sha256":  "c84610acfe3a7cd960336b32c9b3f3d3e677e8c726adeef322630fe4a60fe418"
+    },
+    {
+        "path":  "risk_executor.py",
+        "sha256":  "e71671523a69a06d9d28298bbb735e9fac8c0962fd5306383117c4694e14e2db"
+    },
+    {
+        "path":  "risk_manager.py",
+        "sha256":  "d4400b82cd210ea34493531fef22960b0ad0ea227c8684074f16cc7d50ebc5a0"
+    },
+    {
+        "path":  "run_market_risk.py",
+        "sha256":  "fdb5a81377e9500c8ec90f2b75bb991267372d0a25363eb74c2aed308d9efdd9"
+    },
+    {
+        "path":  "run_morning.ps1",
+        "sha256":  "e0007d39d00fa5dce2d68b8ec96b4fac0cdf9e5ba16116d42a3e410cca0ee509"
+    },
+    {
+        "path":  "scheduled_paper_trading.py",
+        "sha256":  "70d1f4186098970eb72319ae06630402bab311c7115d2bb182ce4fc9dc166139"
+    },
+    {
+        "path":  "scheduled_pipeline.py",
+        "sha256":  "08cc66e39bafedf964d5e7d4609133a8b7cbbacab04b5d3076fe49adc5ca025b"
+    },
+    {
+        "path":  "static/css/paper.css",
+        "sha256":  "723d8cc494ae8207e7a94f518992848345bba4ea872fdbff68c55338a1141736"
+    },
+    {
+        "path":  "static/css/style.css",
+        "sha256":  "2285a948d84caec30848672b9029af98bfa1b625e107389e1a10f78681faa998"
+    },
+    {
+        "path":  "static/js/app.js",
+        "sha256":  "70e048bef10da05fe2ed6be6e4cd3dd19acd9423ae6bc3af5a948874a2aba25e"
+    },
+    {
+        "path":  "static/js/paper.js",
+        "sha256":  "33d09cbc34250691cee9dd21eb243929d5eb730d83dfa2e3fa416942f190d040"
+    },
+    {
+        "path":  "stock_analyzer.py",
+        "sha256":  "14eb1ade8f363fe6616d608632d98632047f746afabffa9f4cb3e1665e551eb7"
+    },
+    {
+        "path":  "stock_collector.py",
+        "sha256":  "2c3ab8b509ae7fe533f2cad74b97e79855433a8134851f3dd90a8fd3beb2c7b8"
+    },
+    {
+        "path":  "stock_database.py",
+        "sha256":  "be245ef85db1b8ef1519a840b2a30c46590c8f5d4eeca951180c3c33bf268c0c"
+    },
+    {
+        "path":  "stock_filter.py",
+        "sha256":  "bf4992435e91d62e8c8a81a1fa9189558939b52ffb216f86892087b506336a5b"
+    },
+    {
+        "path":  "stock_screener.py",
+        "sha256":  "d6d782fdccbd28b6ae4ec8d39e96ff79214479f7443e5c4966af6b008ce37bf9"
+    },
+    {
+        "path":  "technical_analyzer.py",
+        "sha256":  "b0938b46c706049d589e5dba802e78bb88dacfcfc2527b5b37c599ee49cc8bbf"
+    },
+    {
+        "path":  "technical_scorer.py",
+        "sha256":  "1210e33174bb0ffcdd628a2e527121721248ecfa38918b26b74781e873e3d984"
+    },
+    {
+        "path":  "templates/index.html",
+        "sha256":  "125755c533ad9141b191408a58200bb5598e3ed0d8db062df8c600a82abeec07"
+    },
+    {
+        "path":  "templates/paper.html",
+        "sha256":  "94aa3a9a2c598e01d5bcd93f92f55898a0b05e8293a759891abacb131fcf6e02"
+    },
+    {
+        "path":  "test_ai_analysis.py",
+        "sha256":  "ef481a0dcd74c21e9fc3b769fccbc1b0fe6cfbb6f806a7745c297e895badbf00"
+    },
+    {
+        "path":  "test_risk_review.py",
+        "sha256":  "e0e1f6bdb4fada70705b791cf7381cbc27efdedc39a76c1ca0556f8c2996b7ad"
+    },
+    {
+        "path":  "tests/__init__.py",
+        "sha256":  "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+        "path":  "tests/test_ai_evidence.py",
+        "sha256":  "6a78466a3f1346966cf7b16eed477b080eca80c269d4117587055880be2daf33"
+    },
+    {
+        "path":  "tests/test_ai_manager.py",
+        "sha256":  "02667b4ae773c6d3e9fed955a79d1d5805c46e9549d95976438834df18dc7c9c"
+    },
+    {
+        "path":  "tests/test_ai_source.py",
+        "sha256":  "3cb70c11ea6c7f1e83287adf78f798bbe6c0329ab50f4d64f04841a581b3ffb9"
+    },
+    {
+        "path":  "tests/test_ai_validator.py",
+        "sha256":  "ad99eda3c7f39929e5399acc0f2225c40b3ee86f6091b9e20ad59e0fad0cc86e"
+    },
+    {
+        "path":  "tests/test_live_pipeline.py",
+        "sha256":  "250b213403264c62865b91e8ad833adb3af53298f5211dd573ab27a19cf90a54"
+    },
+    {
+        "path":  "tests/test_market_execution_guard.py",
+        "sha256":  "20b27cd23aae7e45977dc382d21b4544d00dca06c58a2165344c74db2121ecb0"
+    },
+    {
+        "path":  "tests/test_market_risk.py",
+        "sha256":  "b7d351e8d0ba1a08aee3507dfaedf9947a434be3e10ecf2cbba238799ca88b14"
+    },
+    {
+        "path":  "tests/test_paper_account.py",
+        "sha256":  "3ed28a7f701fc055ad723c8370b9a1ea0e73fcb67816808808cfee8d43e53ec2"
+    },
+    {
+        "path":  "tests/test_paper_board.py",
+        "sha256":  "05712f7d99245d63ad9a004e80941b3491535895b7db723bf6b2901d8fd34674"
+    },
+    {
+        "path":  "tests/test_paper_exit.py",
+        "sha256":  "7de562510fc36f24aa73b574a08b6a564053c4f4e2670b6252ec55395ed6ca9f"
+    },
+    {
+        "path":  "tests/test_paper_exit_positions.py",
+        "sha256":  "b7e3cadaebf1d32ff1a7d28f6408a5f2fd11df01ebf23620a30f76cef3274b8f"
+    },
+    {
+        "path":  "tests/test_paper_exposure_risk.py",
+        "sha256":  "375f2e092861ff45d39a968ef041dab01bd92d15946ed2e52185c85d5ff3677b"
+    },
+    {
+        "path":  "tests/test_paper_monitor.py",
+        "sha256":  "777e92f26f3099134a8d01fcb8e1f76f9a776aa1e0b6cec23cabfc5d36c4cbf6"
+    },
+    {
+        "path":  "tests/test_paper_order_revalidation.py",
+        "sha256":  "2b5937e3c46443611b204a1096a4fedaef7c17378bb95e27148704eb451181e0"
+    },
+    {
+        "path":  "tests/test_paper_order_risk_guard.py",
+        "sha256":  "3ba480d99b0ee04112bb3cbeffd2c1a6be7b5b7b57d76cd5ed440d8abb58c5f2"
+    },
+    {
+        "path":  "tests/test_paper_orders.py",
+        "sha256":  "fd8a054cb2aaf28bc68e03c4849690573b60877a498f2db3ca2def402446141a"
+    },
+    {
+        "path":  "tests/test_paper_quote_identity.py",
+        "sha256":  "532171c57a0ab8ea9009f664f7afc04a70c5db6d64029a714f299255ec075e7a"
+    },
+    {
+        "path":  "tests/test_paper_recovery.py",
+        "sha256":  "302c194825f6612f9b57fd51852f2e3c391165c35d06668cfb9f579e0f94f34d"
+    },
+    {
+        "path":  "tests/test_paper_risk_context.py",
+        "sha256":  "f8d11e719bc79f491a3c0523b59fa9a3f9f69f39cb46cd2c608ef639b29a3481"
+    },
+    {
+        "path":  "tests/test_paper_sell_accounting.py",
+        "sha256":  "c803dbe47a72e5f85e7f9e495a9a06900df7dd5ce0e92feb9880f47733ac5ed6"
+    },
+    {
+        "path":  "tests/test_risk_account_integration.py",
+        "sha256":  "a6d701162627c17a87761b7ba082eb54a14b655233352460a242c1587f2d5c93"
+    },
+    {
+        "path":  "tests/test_risk_executor.py",
+        "sha256":  "ad2a37137ba71bd29430e87b7f3102b5c01f5b49f0c6421dc83edd3e63758416"
+    },
+    {
+        "path":  "tests/test_risk_manager.py",
+        "sha256":  "bd1f64788c02b7e84a6419ff7b19402fec82726e5e408cd0527c7cc449aa611e"
+    },
+    {
+        "path":  "tests/test_scheduled_paper_trading.py",
+        "sha256":  "069f75ccbbf203c3ef3eb3eb21d065097a190dd82656d4a59bd4df8b42a98fa8"
+    },
+    {
+        "path":  "tests/test_scheduled_pipeline.py",
+        "sha256":  "4ece1b0d5b89bd101f04867cc7cccb699ca9062bc2a2a6bf0322236347e10743"
+    },
+    {
+        "path":  "tests/test_tick_size.py",
+        "sha256":  "517487f75fa99b6255e37f687b483f53f96e98d0f3e63dc22608d1217aea7294"
+    },
+    {
+        "path":  "tick_size.py",
+        "sha256":  "a0061fa038e83fd649bbd4ab2be961aa9e95ce4a107cc30afcf58002c7bb459d"
+    },
+    {
+        "path":  "verification_compile.py",
+        "sha256":  "2d631b138255b714e195c147b3528a5fc34b7c02dc51bf5f47fdb641eb5e0617"
+    },
+    {
+        "path":  "verification_database.py",
+        "sha256":  "632a9ad4edb5c38bbdcf5db9da2c93c109b8d581a8e07bc00ebc90f15635c23a"
+    },
+    {
+        "path":  "verify.ps1",
+        "sha256":  "f39a55241e6f29f93a727ebce4b4e53394030273e8836a697866ae98cf99381b"
+    }
+]

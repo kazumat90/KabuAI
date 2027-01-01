@@ -1,3 +1,4 @@
+from paper_retry import MonitorRetry
 import argparse
 from paper_session_summary import get_session_summary
 import json
@@ -53,6 +54,8 @@ def run(interval=5, once=False):
 
     init_sell_db()
 
+    retry = MonitorRetry()
+
     while True:
 
         current = japan_time()
@@ -66,7 +69,7 @@ def run(interval=5, once=False):
             print(json.dumps(get_session_summary(), ensure_ascii=False), flush=True)
             break
 
-        result = monitor_trading_once()
+        result = retry.execute(monitor_trading_once)
 
         print(
             json.dumps(
@@ -80,9 +83,17 @@ def run(interval=5, once=False):
         if once:
             break
 
-        time.sleep(
-            interval if is_market_open() else 30
-        )
+        if result["status"] == "API_RETRY":
+
+            delay = result["retry_after_seconds"]
+
+        else:
+
+            delay = (
+                interval if is_market_open() else 30
+            )
+
+        time.sleep(delay)
 
 
 if __name__ == "__main__":

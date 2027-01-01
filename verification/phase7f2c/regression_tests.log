@@ -1,0 +1,599 @@
+[LIVE] RANKING
+[LIVE] SCREENING
+[LIVE] COLLECTION
+[LIVE] VALIDATION
+[VALIDATION] Valid: 1 Excluded: 0
+[LIVE] HISTORY
+[HISTORY] ae96086b36b647bc90b838ed939e0300 7203 1d
+[HISTORY] ae96086b36b647bc90b838ed939e0300 7203 5m
+[LIVE] SELECTION
+[LIVE] SAVE
+[LIVE] SUCCESS
+[LIVE] RANKING
+[LIVE] RANKING
+[LIVE] SCREENING
+[LIVE] COLLECTION
+[LIVE] RANKING
+[LIVE] SCREENING
+[LIVE] COLLECTION
+[LIVE] VALIDATION
+[EXCLUDED] 7203 TEST STOCK Stock price date mismatch
+[VALIDATION] Valid: 0 Excluded: 1
+[LIVE] RANKING
+[LIVE] SCREENING
+[LIVE] COLLECTION
+[LIVE] VALIDATION
+[VALIDATION] Valid: 1 Excluded: 0
+[LIVE] HISTORY
+[HISTORY] 9548445569164417a8114301926632e0 7203 1d
+[LIVE] RANKING
+[LIVE] SCREENING
+[LIVE] COLLECTION
+[LIVE] VALIDATION
+[VALIDATION] Valid: 1 Excluded: 0
+[LIVE] HISTORY
+[HISTORY] 2c89f12a448c4f569a1d3f8ca8874a56 7203 1d
+[HISTORY] 2c89f12a448c4f569a1d3f8ca8874a56 7203 5m
+[LIVE] SELECTION
+[LIVE] RANKING
+[LIVE] SCREENING
+[LIVE] COLLECTION
+[LIVE] VALIDATION
+[VALIDATION] Valid: 1 Excluded: 0
+[LIVE] HISTORY
+[HISTORY] bda9f55de1fc4073a0d92e46fbccb031 7203 1d
+[HISTORY] bda9f55de1fc4073a0d92e46fbccb031 7203 5m
+[LIVE] SELECTION
+[LIVE] RANKING
+[LIVE] SCREENING
+[LIVE] COLLECTION
+[LIVE] VALIDATION
+[VALIDATION] Valid: 1 Excluded: 0
+[LIVE] HISTORY
+[HISTORY] 5e64402885d04186bcdbbdf55c72f982 7203 1d
+[HISTORY] 5e64402885d04186bcdbbdf55c72f982 7203 5m
+[LIVE] SELECTION
+[LIVE] RANKING
+[LIVE] SCREENING
+[LIVE] COLLECTION
+[LIVE] VALIDATION
+[VALIDATION] Valid: 1 Excluded: 0
+[LIVE] HISTORY
+[LIVE] SELECTION
+[LIVE] SAVE
+[LIVE] SUCCESS
+[LIVE] RANKING
+[LIVE] SCREENING
+[LIVE] COLLECTION
+[LIVE] VALIDATION
+[EXCLUDED] 3744 STALE STOCK Stale stock price
+[VALIDATION] Valid: 1 Excluded: 1
+[LIVE] HISTORY
+[HISTORY] c00e135a7f8649d493ffed955216f8db 7203 1d
+[HISTORY] c00e135a7f8649d493ffed955216f8db 7203 5m
+[LIVE] SELECTION
+[LIVE] SAVE
+[LIVE] SUCCESS
+[SCHEDULE] 2026-12-30T09:30:00+09:00
+[SCHEDULE] Market analysis
+[SCHEDULE] AI analysis
+[SCHEDULE] 2026-12-30T09:30:00+09:00
+[SCHEDULE] Market analysis
+[SCHEDULE] AI analysis
+[SCHEDULE] 2026-12-30T09:30:00+09:00
+[SKIP] Already attempted today
+[SCHEDULE] 2026-12-30T09:30:00+09:00
+[SCHEDULE] Market analysis
+[SCHEDULE] AI analysis
+[SCHEDULE] 2026-12-30T09:30:00+09:00
+[SCHEDULE] Market analysis
+[SCHEDULE] AI analysis
+[SCHEDULE] Risk evaluation
+[SUCCESS] Pipeline: 1
+[SUCCESS] AI Run: 2
+[SUCCESS] Risk Run: 3
+[SUCCESS] BUY: 1
+[SUCCESS] WAIT: 4
+[SUCCESS] SKIP: 3
+[SUCCESS] Approved: 0
+[SUCCESS] Rejected: 1
+[SUCCESS] Investment: 0
+[SUCCESS] Remaining cash: 500000
+[SUCCESS] Estimated risk: 0
+[SUCCESS] No orders submitted
+[SCHEDULE] 2026-12-30T09:30:00+09:00
+[DRY RUN] Execution permitted
+[SCHEDULE] 2026-12-30T09:30:00+09:00
+[SCHEDULE] Market analysis
+[SCHEDULE] 2026-12-30T09:30:00+09:00
+[SKIP] Already attempted today
+[SCHEDULE] 2027-01-01T09:30:00+09:00
+[SKIP] Exchange closed
+[SCHEDULE] 2026-12-30T09:30:00+09:00
+[SKIP] Already attempted today
+[SCHEDULE] 2026-12-30T09:30:00+09:00
+[SCHEDULE] Market analysis
+[SCHEDULE] 2026-12-30T13:30:00+09:00
+[SKIP] Outside morning window
+[SCHEDULE] 2026-12-30T09:30:00+09:00
+[SCHEDULE] Market analysis
+[SCHEDULE] AI analysis
+[SCHEDULE] Risk evaluation
+[SCHEDULE] 2026-12-30T09:30:00+09:00
+[SKIP] Already attempted today
+[SCHEDULE] 2026-12-30T09:30:00+09:00
+[SCHEDULE] Market analysis
+[SCHEDULE] AI analysis
+[SCHEDULE] Risk evaluation
+[SCHEDULE] 2026-12-30T09:30:00+09:00
+[SCHEDULE] Market analysis
+[SCHEDULE] AI analysis
+[SCHEDULE] 2026-12-30T09:30:00+09:00
+[SCHEDULE] Market analysis
+[SCHEDULE] AI analysis
+[SCHEDULE] Risk evaluation
+[SCHEDULE] 2026-12-30T09:30:00+09:00
+[SCHEDULE] Market analysis
+[SCHEDULE] AI analysis
+[SCHEDULE] Risk evaluation
+[SUCCESS] Pipeline: 1
+[SUCCESS] AI Run: 2
+[SUCCESS] Risk Run: 3
+[SUCCESS] BUY: 1
+[SUCCESS] WAIT: 4
+[SUCCESS] SKIP: 3
+[SUCCESS] Approved: 1
+[SUCCESS] Rejected: 0
+[SUCCESS] Investment: 252850
+[SUCCESS] Remaining cash: 247150
+[SUCCESS] Estimated risk: 1750
+[SUCCESS] No orders submitted
+[SCHEDULE] 2026-12-30T09:30:00+09:00
+[SKIP] Already attempted today
+[SCHEDULE] 2026-12-30T09:30:00+09:00
+[SCHEDULE] Market analysis
+[SCHEDULE] AI analysis
+[SCHEDULE] Risk evaluation
+[SUCCESS] Pipeline: 1
+[SUCCESS] AI Run: 2
+[SUCCESS] Risk Run: 3
+[SUCCESS] BUY: 0
+[SUCCESS] WAIT: 0
+[SUCCESS] SKIP: 0
+[SUCCESS] Approved: 0
+[SUCCESS] Rejected: 0
+[SUCCESS] Investment: 0
+[SUCCESS] Remaining cash: 500000
+[SUCCESS] Estimated risk: 0
+[SUCCESS] No orders submitted
+
+test_missing_values (test_ai_evidence.EvidenceTests.test_missing_values) ... ok
+test_negative (test_ai_evidence.EvidenceTests.test_negative) ... ok
+test_positive (test_ai_evidence.EvidenceTests.test_positive) ... ok
+test_duplicate (test_ai_manager.AIManagerTests.test_duplicate) ... ok
+test_failure (test_ai_manager.AIManagerTests.test_failure) ... ok
+test_success (test_ai_manager.AIManagerTests.test_success) ... ok
+test_failed_pipeline (test_ai_source.AISourceTests.test_failed_pipeline) ... ok
+test_pipeline_mismatch (test_ai_source.AISourceTests.test_pipeline_mismatch) ... ok
+test_review_rejected (test_ai_source.AISourceTests.test_review_rejected) ... ok
+test_boolean_confidence (test_ai_validator.AIValidatorTests.test_boolean_confidence) ... ok
+test_cross_symbol_evidence (test_ai_validator.AIValidatorTests.test_cross_symbol_evidence) ... ok
+test_duplicate_evidence (test_ai_validator.AIValidatorTests.test_duplicate_evidence) ... ok
+test_duplicate_symbol (test_ai_validator.AIValidatorTests.test_duplicate_symbol) ... ok
+test_invalid_confidence (test_ai_validator.AIValidatorTests.test_invalid_confidence) ... ok
+test_invalid_decision (test_ai_validator.AIValidatorTests.test_invalid_decision) ... ok
+test_missing_symbol (test_ai_validator.AIValidatorTests.test_missing_symbol) ... ok
+test_too_many_buy (test_ai_validator.AIValidatorTests.test_too_many_buy) ... ok
+test_unknown_evidence (test_ai_validator.AIValidatorTests.test_unknown_evidence) ... ok
+test_unknown_symbol (test_ai_validator.AIValidatorTests.test_unknown_symbol) ... ok
+test_valid (test_ai_validator.AIValidatorTests.test_valid) ... ok
+test_zero_buy (test_ai_validator.AIValidatorTests.test_zero_buy) ... ok
+test_01_success (test_live_pipeline.TestLivePipeline.test_01_success) ... ok
+test_02_empty_ranking (test_live_pipeline.TestLivePipeline.test_02_empty_ranking) ... ok
+test_03_incomplete_collection (test_live_pipeline.TestLivePipeline.test_03_incomplete_collection) ... ok
+test_04_stale_snapshot (test_live_pipeline.TestLivePipeline.test_04_stale_snapshot) ... ok
+test_05_history_failure (test_live_pipeline.TestLivePipeline.test_05_history_failure) ... ok
+test_06_missing_daily (test_live_pipeline.TestLivePipeline.test_06_missing_daily) ... ok
+test_07_missing_today (test_live_pipeline.TestLivePipeline.test_07_missing_today) ... ok
+test_08_stock_split (test_live_pipeline.TestLivePipeline.test_08_stock_split) ... ok
+test_09_zero_candidates (test_live_pipeline.TestLivePipeline.test_09_zero_candidates) ... ok
+test_10_partial_stale_snapshot (test_live_pipeline.TestLivePipeline.test_10_partial_stale_snapshot) ... ok
+test_ai_mismatch (test_market_execution_guard.MarketExecutionGuardTests.test_ai_mismatch) ... ok
+test_disabled_api (test_market_execution_guard.MarketExecutionGuardTests.test_disabled_api) ... ok
+test_outside_window (test_market_execution_guard.MarketExecutionGuardTests.test_outside_window) ... ok
+test_pipeline_mismatch (test_market_execution_guard.MarketExecutionGuardTests.test_pipeline_mismatch) ... ok
+test_review_pipeline (test_market_execution_guard.MarketExecutionGuardTests.test_review_pipeline) ... ok
+test_stale_ai (test_market_execution_guard.MarketExecutionGuardTests.test_stale_ai) ... ok
+test_stale_pipeline (test_market_execution_guard.MarketExecutionGuardTests.test_stale_pipeline) ... ok
+test_valid (test_market_execution_guard.MarketExecutionGuardTests.test_valid) ... ok
+test_approved (test_market_risk.MarketRiskTests.test_approved) ... ok
+test_closed_market (test_market_risk.MarketRiskTests.test_closed_market) ... ok
+test_crossed_quotes (test_market_risk.MarketRiskTests.test_crossed_quotes) ... ok
+test_future_timestamp (test_market_risk.MarketRiskTests.test_future_timestamp) ... ok
+test_insufficient_quantity (test_market_risk.MarketRiskTests.test_insufficient_quantity) ... ok
+test_invalid_unit (test_market_risk.MarketRiskTests.test_invalid_unit) ... ok
+test_missing_quote (test_market_risk.MarketRiskTests.test_missing_quote) ... ok
+test_price_change (test_market_risk.MarketRiskTests.test_price_change) ... ok
+test_stale_ai (test_market_risk.MarketRiskTests.test_stale_ai) ... ok
+test_stale_ask (test_market_risk.MarketRiskTests.test_stale_ask) ... ok
+test_stale_price (test_market_risk.MarketRiskTests.test_stale_price) ... ok
+test_stale_technical (test_market_risk.MarketRiskTests.test_stale_technical) ... ok
+test_wide_spread (test_market_risk.MarketRiskTests.test_wide_spread) ... ok
+test_zero_volume (test_market_risk.MarketRiskTests.test_zero_volume) ... ok
+test_balance_mismatch (test_paper_account.PaperAccountTests.test_balance_mismatch) ... ok
+test_duplicate_initialization (test_paper_account.PaperAccountTests.test_duplicate_initialization) ... ok
+test_initial_ledger (test_paper_account.PaperAccountTests.test_initial_ledger) ... ok
+test_initialization_does_not_reset (test_paper_account.PaperAccountTests.test_initialization_does_not_reset) ... ok
+test_initialize (test_paper_account.PaperAccountTests.test_initialize) ... ok
+test_integrity (test_paper_account.PaperAccountTests.test_integrity) ... ok
+test_invalid_money (test_paper_account.PaperAccountTests.test_invalid_money) ... ok
+test_ledger_mismatch (test_paper_account.PaperAccountTests.test_ledger_mismatch) ... ok
+test_money_conversion (test_paper_account.PaperAccountTests.test_money_conversion) ... ok
+test_reserved_cash (test_paper_account.PaperAccountTests.test_reserved_cash) ... ok
+test_buy_full (test_paper_board.PaperBoardTests.test_buy_full) ... ok
+test_buy_limit_equal (test_paper_board.PaperBoardTests.test_buy_limit_equal) ... ok
+test_buy_limit_not_reached (test_paper_board.PaperBoardTests.test_buy_limit_not_reached) ... ok
+test_buy_partial (test_paper_board.PaperBoardTests.test_buy_partial) ... ok
+test_buy_stop_breached (test_paper_board.PaperBoardTests.test_buy_stop_breached) ... ok
+test_insufficient_liquidity (test_paper_board.PaperBoardTests.test_insufficient_liquidity) ... ok
+test_invalid_order_quantity (test_paper_board.PaperBoardTests.test_invalid_order_quantity) ... ok
+test_missing_quote (test_paper_board.PaperBoardTests.test_missing_quote) ... ok
+test_no_real_order (test_paper_board.PaperBoardTests.test_no_real_order) ... ok
+test_quantity_rounded (test_paper_board.PaperBoardTests.test_quantity_rounded) ... ok
+test_sell_limit (test_paper_board.PaperBoardTests.test_sell_limit) ... ok
+test_sell_limit_not_reached (test_paper_board.PaperBoardTests.test_sell_limit_not_reached) ... ok
+test_sell_market (test_paper_board.PaperBoardTests.test_sell_market) ... ok
+test_special_quote (test_paper_board.PaperBoardTests.test_special_quote) ... ok
+test_valuation_loss (test_paper_board.PaperBoardTests.test_valuation_loss) ... ok
+test_valuation_missing_quote (test_paper_board.PaperBoardTests.test_valuation_missing_quote) ... ok
+test_valuation_profit (test_paper_board.PaperBoardTests.test_valuation_profit) ... ok
+test_valuation_symbol_mismatch (test_paper_board.PaperBoardTests.test_valuation_symbol_mismatch) ... ok
+test_activation_risk_argument (test_paper_exit.PaperExitTests.test_activation_risk_argument) ... ok
+test_before_exit_window (test_paper_exit.PaperExitTests.test_before_exit_window) ... ok
+test_end_of_day (test_paper_exit.PaperExitTests.test_end_of_day) ... ok
+test_end_of_day_disables_buy (test_paper_exit.PaperExitTests.test_end_of_day_disables_buy) ... ok
+test_end_of_day_no_quote (test_paper_exit.PaperExitTests.test_end_of_day_no_quote) ... ok
+test_exit_window (test_paper_exit.PaperExitTests.test_exit_window) ... ok
+test_hold (test_paper_exit.PaperExitTests.test_hold) ... ok
+test_invalid_prices (test_paper_exit.PaperExitTests.test_invalid_prices) ... ok
+test_no_quote (test_paper_exit.PaperExitTests.test_no_quote) ... ok
+test_normal_monitor (test_paper_exit.PaperExitTests.test_normal_monitor) ... ok
+test_stop_boundary (test_paper_exit.PaperExitTests.test_stop_boundary) ... ok
+test_stop_loss (test_paper_exit.PaperExitTests.test_stop_loss) ... ok
+test_take_profit (test_paper_exit.PaperExitTests.test_take_profit) ... ok
+test_target_boundary (test_paper_exit.PaperExitTests.test_target_boundary) ... ok
+test_closed_position (test_paper_exit_positions.ExitPositionCycleTests.test_closed_position) ... ok
+test_conflicting_exit_prices (test_paper_exit_positions.ExitPositionCycleTests.test_conflicting_exit_prices) ... ok
+test_first_purchase (test_paper_exit_positions.ExitPositionCycleTests.test_first_purchase) ... ok
+test_invalid_exit_prices (test_paper_exit_positions.ExitPositionCycleTests.test_invalid_exit_prices) ... ok
+test_multiple_buy_fills (test_paper_exit_positions.ExitPositionCycleTests.test_multiple_buy_fills) ... ok
+test_multiple_cycles (test_paper_exit_positions.ExitPositionCycleTests.test_multiple_cycles) ... ok
+test_oversell (test_paper_exit_positions.ExitPositionCycleTests.test_oversell) ... ok
+test_partial_sell (test_paper_exit_positions.ExitPositionCycleTests.test_partial_sell) ... ok
+test_quantity_mismatch (test_paper_exit_positions.ExitPositionCycleTests.test_quantity_mismatch) ... ok
+test_reopened_position (test_paper_exit_positions.ExitPositionCycleTests.test_reopened_position) ... ok
+test_empty_portfolio (test_paper_exposure_risk.PaperExposureRiskTests.test_empty_portfolio) ... ok
+test_pending_invalid_quantity (test_paper_exposure_risk.PaperExposureRiskTests.test_pending_invalid_quantity) ... ok
+test_pending_invalid_stop (test_paper_exposure_risk.PaperExposureRiskTests.test_pending_invalid_stop) ... ok
+test_pending_risk (test_paper_exposure_risk.PaperExposureRiskTests.test_pending_risk) ... ok
+test_portfolio_combined_risk (test_paper_exposure_risk.PaperExposureRiskTests.test_portfolio_combined_risk) ... ok
+test_portfolio_daily_limit (test_paper_exposure_risk.PaperExposureRiskTests.test_portfolio_daily_limit) ... ok
+test_portfolio_duplicate_pending_order (test_paper_exposure_risk.PaperExposureRiskTests.test_portfolio_duplicate_pending_order) ... ok
+test_portfolio_duplicate_position (test_paper_exposure_risk.PaperExposureRiskTests.test_portfolio_duplicate_position) ... ok
+test_portfolio_pending_order (test_paper_exposure_risk.PaperExposureRiskTests.test_portfolio_pending_order) ... ok
+test_portfolio_reservation_mismatch (test_paper_exposure_risk.PaperExposureRiskTests.test_portfolio_reservation_mismatch) ... ok
+test_portfolio_stop_blocks_buy (test_paper_exposure_risk.PaperExposureRiskTests.test_portfolio_stop_blocks_buy) ... ok
+test_portfolio_unrealized_loss (test_paper_exposure_risk.PaperExposureRiskTests.test_portfolio_unrealized_loss) ... ok
+test_portfolio_unrealized_profit (test_paper_exposure_risk.PaperExposureRiskTests.test_portfolio_unrealized_profit) ... ok
+test_position_boolean_rejected (test_paper_exposure_risk.PaperExposureRiskTests.test_position_boolean_rejected) ... ok
+test_position_invalid_price (test_paper_exposure_risk.PaperExposureRiskTests.test_position_invalid_price) ... ok
+test_position_invalid_quantity (test_paper_exposure_risk.PaperExposureRiskTests.test_position_invalid_quantity) ... ok
+test_position_loss (test_paper_exposure_risk.PaperExposureRiskTests.test_position_loss) ... ok
+test_position_profit (test_paper_exposure_risk.PaperExposureRiskTests.test_position_profit) ... ok
+test_position_stop_breached (test_paper_exposure_risk.PaperExposureRiskTests.test_position_stop_breached) ... ok
+test_position_stop_equal (test_paper_exposure_risk.PaperExposureRiskTests.test_position_stop_equal) ... ok
+test_changed_quantity_same_key (test_paper_monitor.PaperMonitorTests.test_changed_quantity_same_key) ... ok
+test_closed_market (test_paper_monitor.PaperMonitorTests.test_closed_market) ... ok
+test_crossed_board (test_paper_monitor.PaperMonitorTests.test_crossed_board) ... ok
+test_monitor_dispatch (test_paper_monitor.PaperMonitorTests.test_monitor_dispatch) ... ok
+test_no_orders (test_paper_monitor.PaperMonitorTests.test_no_orders) ... ok
+test_same_quote_same_key (test_paper_monitor.PaperMonitorTests.test_same_quote_same_key) ... ok
+test_stale_board (test_paper_monitor.PaperMonitorTests.test_stale_board) ... ok
+test_symbol_mismatch (test_paper_monitor.PaperMonitorTests.test_symbol_mismatch) ... ok
+test_valid_board (test_paper_monitor.PaperMonitorTests.test_valid_board) ... ok
+test_daily_loss_blocks (test_paper_order_revalidation.OrderRevalidationTests.test_daily_loss_blocks) ... ok
+test_existing_position_blocks (test_paper_order_revalidation.OrderRevalidationTests.test_existing_position_blocks) ... ok
+test_pending_duplicate_blocks (test_paper_order_revalidation.OrderRevalidationTests.test_pending_duplicate_blocks) ... ok
+test_pending_risk_blocks (test_paper_order_revalidation.OrderRevalidationTests.test_pending_risk_blocks) ... ok
+test_service_enforces_risk (test_paper_order_revalidation.OrderRevalidationTests.test_service_enforces_risk) ... ok
+test_valid_order (test_paper_order_revalidation.OrderRevalidationTests.test_valid_order) ... ok
+test_daily_risk_boundary (test_paper_order_risk_guard.PaperOrderRiskGuardTests.test_daily_risk_boundary) ... ok
+test_daily_risk_exceeded (test_paper_order_risk_guard.PaperOrderRiskGuardTests.test_daily_risk_exceeded) ... ok
+test_duplicate_batch_symbol (test_paper_order_risk_guard.PaperOrderRiskGuardTests.test_duplicate_batch_symbol) ... ok
+test_existing_symbol_rejected (test_paper_order_risk_guard.PaperOrderRiskGuardTests.test_existing_symbol_rejected) ... ok
+test_insufficient_cash (test_paper_order_risk_guard.PaperOrderRiskGuardTests.test_insufficient_cash) ... ok
+test_invalid_equity (test_paper_order_risk_guard.PaperOrderRiskGuardTests.test_invalid_equity) ... ok
+test_invalid_quantity (test_paper_order_risk_guard.PaperOrderRiskGuardTests.test_invalid_quantity) ... ok
+test_invalid_stop (test_paper_order_risk_guard.PaperOrderRiskGuardTests.test_invalid_stop) ... ok
+test_position_count_exceeded (test_paper_order_risk_guard.PaperOrderRiskGuardTests.test_position_count_exceeded) ... ok
+test_position_ratio_boundary (test_paper_order_risk_guard.PaperOrderRiskGuardTests.test_position_ratio_boundary) ... ok
+test_position_ratio_exceeded (test_paper_order_risk_guard.PaperOrderRiskGuardTests.test_position_ratio_exceeded) ... ok
+test_total_exposure_exceeded (test_paper_order_risk_guard.PaperOrderRiskGuardTests.test_total_exposure_exceeded) ... ok
+test_trade_risk_boundary (test_paper_order_risk_guard.PaperOrderRiskGuardTests.test_trade_risk_boundary) ... ok
+test_trade_risk_exceeded (test_paper_order_risk_guard.PaperOrderRiskGuardTests.test_trade_risk_exceeded) ... ok
+test_valid_order (test_paper_order_risk_guard.PaperOrderRiskGuardTests.test_valid_order) ... ok
+test_valid_two_orders (test_paper_order_risk_guard.PaperOrderRiskGuardTests.test_valid_two_orders) ... ok
+test_activate_cancelled (test_paper_orders.PaperOrderTests.test_activate_cancelled) ... ok
+test_activate_order (test_paper_orders.PaperOrderTests.test_activate_order) ... ok
+test_activation_insufficient_cash (test_paper_orders.PaperOrderTests.test_activation_insufficient_cash) ... ok
+test_activation_rollback (test_paper_orders.PaperOrderTests.test_activation_rollback) ... ok
+test_activation_source_changed (test_paper_orders.PaperOrderTests.test_activation_source_changed) ... ok
+test_activation_stale_source (test_paper_orders.PaperOrderTests.test_activation_stale_source) ... ok
+test_board_buy_database_integration (test_paper_orders.PaperOrderTests.test_board_buy_database_integration) ... ok
+test_board_sell_database_integration (test_paper_orders.PaperOrderTests.test_board_sell_database_integration) ... ok
+test_board_sell_duplicate_snapshot (test_paper_orders.PaperOrderTests.test_board_sell_duplicate_snapshot) ... ok
+test_board_sell_partial_integration (test_paper_orders.PaperOrderTests.test_board_sell_partial_integration) ... ok
+test_buy_engine_rejects_forged_quote_key (test_paper_orders.PaperOrderTests.test_buy_engine_rejects_forged_quote_key) ... ok
+test_cancel_created (test_paper_orders.PaperOrderTests.test_cancel_created) ... ok
+test_cancel_partial_fill (test_paper_orders.PaperOrderTests.test_cancel_partial_fill) ... ok
+test_cancel_pending (test_paper_orders.PaperOrderTests.test_cancel_pending) ... ok
+test_cancel_rollback (test_paper_orders.PaperOrderTests.test_cancel_rollback) ... ok
+test_cash_unchanged (test_paper_orders.PaperOrderTests.test_cash_unchanged) ... ok
+test_create (test_paper_orders.PaperOrderTests.test_create) ... ok
+test_dashboard_closed_position (test_paper_orders.PaperOrderTests.test_dashboard_closed_position) ... ok
+test_dashboard_initial_account (test_paper_orders.PaperOrderTests.test_dashboard_initial_account) ... ok
+test_dashboard_open_position (test_paper_orders.PaperOrderTests.test_dashboard_open_position) ... ok
+test_dashboard_read_only (test_paper_orders.PaperOrderTests.test_dashboard_read_only) ... ok
+test_duplicate (test_paper_orders.PaperOrderTests.test_duplicate) ... ok
+test_duplicate_activation (test_paper_orders.PaperOrderTests.test_duplicate_activation) ... ok
+test_duplicate_cancellation (test_paper_orders.PaperOrderTests.test_duplicate_cancellation) ... ok
+test_duplicate_execution_key (test_paper_orders.PaperOrderTests.test_duplicate_execution_key) ... ok
+test_duplicate_fill_execution (test_paper_orders.PaperOrderTests.test_duplicate_fill_execution) ... ok
+test_empty_portfolio (test_paper_orders.PaperOrderTests.test_empty_portfolio) ... ok
+test_empty_portfolio_integrity (test_paper_orders.PaperOrderTests.test_empty_portfolio_integrity) ... ok
+test_event_saved (test_paper_orders.PaperOrderTests.test_event_saved) ... ok
+test_execute_full_fill (test_paper_orders.PaperOrderTests.test_execute_full_fill) ... ok
+test_execute_multiple_fills (test_paper_orders.PaperOrderTests.test_execute_multiple_fills) ... ok
+test_execute_partial_fill (test_paper_orders.PaperOrderTests.test_execute_partial_fill) ... ok
+test_exit_positions_closed_database (test_paper_orders.PaperOrderTests.test_exit_positions_closed_database) ... ok
+test_exit_positions_open_database (test_paper_orders.PaperOrderTests.test_exit_positions_open_database) ... ok
+test_exit_positions_partial_database (test_paper_orders.PaperOrderTests.test_exit_positions_partial_database) ... ok
+test_failed_risk_rejected (test_paper_orders.PaperOrderTests.test_failed_risk_rejected) ... ok
+test_fill_above_limit (test_paper_orders.PaperOrderTests.test_fill_above_limit) ... ok
+test_fill_below_stop (test_paper_orders.PaperOrderTests.test_fill_below_stop) ... ok
+test_fill_cancelled_order (test_paper_orders.PaperOrderTests.test_fill_cancelled_order) ... ok
+test_fill_completed_order (test_paper_orders.PaperOrderTests.test_fill_completed_order) ... ok
+test_fill_database_initialize (test_paper_orders.PaperOrderTests.test_fill_database_initialize) ... ok
+test_fill_exceeds_quantity (test_paper_orders.PaperOrderTests.test_fill_exceeds_quantity) ... ok
+test_fill_final_validation_rollback (test_paper_orders.PaperOrderTests.test_fill_final_validation_rollback) ... ok
+test_fill_invalid_execution_key (test_paper_orders.PaperOrderTests.test_fill_invalid_execution_key) ... ok
+test_fill_invalid_trading_unit (test_paper_orders.PaperOrderTests.test_fill_invalid_trading_unit) ... ok
+test_fill_ledger_reference_mismatch (test_paper_orders.PaperOrderTests.test_fill_ledger_reference_mismatch) ... ok
+test_fill_quantity_mismatch (test_paper_orders.PaperOrderTests.test_fill_quantity_mismatch) ... ok
+test_fill_read (test_paper_orders.PaperOrderTests.test_fill_read) ... ok
+test_fill_transaction_rollback (test_paper_orders.PaperOrderTests.test_fill_transaction_rollback) ... ok
+test_filled_portfolio_integrity (test_paper_orders.PaperOrderTests.test_filled_portfolio_integrity) ... ok
+test_insufficient_cash (test_paper_orders.PaperOrderTests.test_insufficient_cash) ... ok
+test_integration_asset_conservation (test_paper_orders.PaperOrderTests.test_integration_asset_conservation) ... ok
+test_integration_cancel_isolated (test_paper_orders.PaperOrderTests.test_integration_cancel_isolated) ... ok
+test_integration_cross_order_duplicate (test_paper_orders.PaperOrderTests.test_integration_cross_order_duplicate) ... ok
+test_integration_fill_rollback_isolated (test_paper_orders.PaperOrderTests.test_integration_fill_rollback_isolated) ... ok
+test_integration_lock_contention (test_paper_orders.PaperOrderTests.test_integration_lock_contention) ... ok
+test_integration_partial_and_cancel (test_paper_orders.PaperOrderTests.test_integration_partial_and_cancel) ... ok
+test_integration_persistence (test_paper_orders.PaperOrderTests.test_integration_persistence) ... ok
+test_integration_reservation_competition (test_paper_orders.PaperOrderTests.test_integration_reservation_competition) ... ok
+test_integration_two_reservations (test_paper_orders.PaperOrderTests.test_integration_two_reservations) ... ok
+test_integration_two_symbol_fills (test_paper_orders.PaperOrderTests.test_integration_two_symbol_fills) ... ok
+test_invalid_fill_amount (test_paper_orders.PaperOrderTests.test_invalid_fill_amount) ... ok
+test_invalid_price (test_paper_orders.PaperOrderTests.test_invalid_price) ... ok
+test_order_integrity (test_paper_orders.PaperOrderTests.test_order_integrity) ... ok
+test_outside_window (test_paper_orders.PaperOrderTests.test_outside_window) ... ok
+test_position_cost_mismatch (test_paper_orders.PaperOrderTests.test_position_cost_mismatch) ... ok
+test_position_quantity_mismatch (test_paper_orders.PaperOrderTests.test_position_quantity_mismatch) ... ok
+test_position_read (test_paper_orders.PaperOrderTests.test_position_read) ... ok
+test_reservation_mismatch (test_paper_orders.PaperOrderTests.test_reservation_mismatch) ... ok
+test_review_rejected (test_paper_orders.PaperOrderTests.test_review_rejected) ... ok
+test_risk_snapshot_corruption_rejected (test_paper_orders.PaperOrderTests.test_risk_snapshot_corruption_rejected) ... ok
+test_risk_snapshot_initial_account (test_paper_orders.PaperOrderTests.test_risk_snapshot_initial_account) ... ok
+test_risk_snapshot_naive_time_rejected (test_paper_orders.PaperOrderTests.test_risk_snapshot_naive_time_rejected) ... ok
+test_risk_snapshot_partial_buy (test_paper_orders.PaperOrderTests.test_risk_snapshot_partial_buy) ... ok
+test_risk_snapshot_pending_buy (test_paper_orders.PaperOrderTests.test_risk_snapshot_pending_buy) ... ok
+test_risk_snapshot_position (test_paper_orders.PaperOrderTests.test_risk_snapshot_position) ... ok
+test_risk_snapshot_previous_day (test_paper_orders.PaperOrderTests.test_risk_snapshot_previous_day) ... ok
+test_risk_snapshot_profit_loss_separate (test_paper_orders.PaperOrderTests.test_risk_snapshot_profit_loss_separate) ... ok
+test_risk_snapshot_read_only (test_paper_orders.PaperOrderTests.test_risk_snapshot_read_only) ... ok
+test_risk_snapshot_realized_loss (test_paper_orders.PaperOrderTests.test_risk_snapshot_realized_loss) ... ok
+test_risk_snapshot_realized_profit (test_paper_orders.PaperOrderTests.test_risk_snapshot_realized_profit) ... ok
+test_risk_snapshot_two_symbols (test_paper_orders.PaperOrderTests.test_risk_snapshot_two_symbols) ... ok
+test_roundtrip_buy_sell_buy_interleaving (test_paper_orders.PaperOrderTests.test_roundtrip_buy_sell_buy_interleaving) ... ok
+test_roundtrip_cancel_and_resell (test_paper_orders.PaperOrderTests.test_roundtrip_cancel_and_resell) ... ok
+test_roundtrip_closed_position_rejected (test_paper_orders.PaperOrderTests.test_roundtrip_closed_position_rejected) ... ok
+test_roundtrip_cross_side_duplicate_key (test_paper_orders.PaperOrderTests.test_roundtrip_cross_side_duplicate_key) ... ok
+test_roundtrip_final_verification_rollback (test_paper_orders.PaperOrderTests.test_roundtrip_final_verification_rollback) ... ok
+test_roundtrip_partial_multiple_orders (test_paper_orders.PaperOrderTests.test_roundtrip_partial_multiple_orders) ... ok
+test_roundtrip_persistence (test_paper_orders.PaperOrderTests.test_roundtrip_persistence) ... ok
+test_roundtrip_sell_cost_tampering (test_paper_orders.PaperOrderTests.test_roundtrip_sell_cost_tampering) ... ok
+test_roundtrip_sell_ledger_tampering (test_paper_orders.PaperOrderTests.test_roundtrip_sell_ledger_tampering) ... ok
+test_roundtrip_two_stocks (test_paper_orders.PaperOrderTests.test_roundtrip_two_stocks) ... ok
+test_sell_account_unchanged (test_paper_orders.PaperOrderTests.test_sell_account_unchanged) ... ok
+test_sell_activate (test_paper_orders.PaperOrderTests.test_sell_activate) ... ok
+test_sell_activation_rollback (test_paper_orders.PaperOrderTests.test_sell_activation_rollback) ... ok
+test_sell_cancel_created (test_paper_orders.PaperOrderTests.test_sell_cancel_created) ... ok
+test_sell_cancel_pending (test_paper_orders.PaperOrderTests.test_sell_cancel_pending) ... ok
+test_sell_create_plan (test_paper_orders.PaperOrderTests.test_sell_create_plan) ... ok
+test_sell_database_initialize (test_paper_orders.PaperOrderTests.test_sell_database_initialize) ... ok
+test_sell_duplicate_activation (test_paper_orders.PaperOrderTests.test_sell_duplicate_activation) ... ok
+test_sell_duplicate_order (test_paper_orders.PaperOrderTests.test_sell_duplicate_order) ... ok
+test_sell_engine_rejects_forged_quote_key (test_paper_orders.PaperOrderTests.test_sell_engine_rejects_forged_quote_key) ... ok
+test_sell_event_history (test_paper_orders.PaperOrderTests.test_sell_event_history) ... ok
+test_sell_fill_below_limit (test_paper_orders.PaperOrderTests.test_sell_fill_below_limit) ... ok
+test_sell_fill_duplicate (test_paper_orders.PaperOrderTests.test_sell_fill_duplicate) ... ok
+test_sell_fill_exceeds_reservation (test_paper_orders.PaperOrderTests.test_sell_fill_exceeds_reservation) ... ok
+test_sell_fill_full_profit (test_paper_orders.PaperOrderTests.test_sell_fill_full_profit) ... ok
+test_sell_fill_integrity (test_paper_orders.PaperOrderTests.test_sell_fill_integrity) ... ok
+test_sell_fill_invalid_unit (test_paper_orders.PaperOrderTests.test_sell_fill_invalid_unit) ... ok
+test_sell_fill_loss (test_paper_orders.PaperOrderTests.test_sell_fill_loss) ... ok
+test_sell_fill_multiple (test_paper_orders.PaperOrderTests.test_sell_fill_multiple) ... ok
+test_sell_fill_partial (test_paper_orders.PaperOrderTests.test_sell_fill_partial) ... ok
+test_sell_fill_partial_cancel (test_paper_orders.PaperOrderTests.test_sell_fill_partial_cancel) ... ok
+test_sell_fill_production_guard (test_paper_orders.PaperOrderTests.test_sell_fill_production_guard) ... ok
+test_sell_fill_rollback (test_paper_orders.PaperOrderTests.test_sell_fill_rollback) ... ok
+test_sell_integrity_overreservation (test_paper_orders.PaperOrderTests.test_sell_integrity_overreservation) ... ok
+test_sell_invalid_unit (test_paper_orders.PaperOrderTests.test_sell_invalid_unit) ... ok
+test_sell_multiple_reservations (test_paper_orders.PaperOrderTests.test_sell_multiple_reservations) ... ok
+test_sell_order_invalid_position (test_paper_orders.PaperOrderTests.test_sell_order_invalid_position) ... ok
+test_sell_order_invalid_reservation (test_paper_orders.PaperOrderTests.test_sell_order_invalid_reservation) ... ok
+test_sell_order_invalid_status (test_paper_orders.PaperOrderTests.test_sell_order_invalid_status) ... ok
+test_sell_order_storage (test_paper_orders.PaperOrderTests.test_sell_order_storage) ... ok
+test_sell_oversell_rejected (test_paper_orders.PaperOrderTests.test_sell_oversell_rejected) ... ok
+test_sell_production_guard (test_paper_orders.PaperOrderTests.test_sell_production_guard) ... ok
+test_sell_reservation_competition (test_paper_orders.PaperOrderTests.test_sell_reservation_competition) ... ok
+test_service_database_duplicate (test_paper_orders.PaperOrderTests.test_service_database_duplicate) ... ok
+test_service_database_risk_rejected (test_paper_orders.PaperOrderTests.test_service_database_risk_rejected) ... ok
+test_service_database_submission (test_paper_orders.PaperOrderTests.test_service_database_submission) ... ok
+test_service_database_zero_approved (test_paper_orders.PaperOrderTests.test_service_database_zero_approved) ... ok
+test_stale_market (test_paper_orders.PaperOrderTests.test_stale_market) ... ok
+test_synthetic_production_guard (test_paper_orders.PaperOrderTests.test_synthetic_production_guard) ... ok
+test_transition_events (test_paper_orders.PaperOrderTests.test_transition_events) ... ok
+test_valuation_expired_snapshot (test_paper_orders.PaperOrderTests.test_valuation_expired_snapshot) ... ok
+test_valuation_flat_account (test_paper_orders.PaperOrderTests.test_valuation_flat_account) ... ok
+test_valuation_invalid_quantity (test_paper_orders.PaperOrderTests.test_valuation_invalid_quantity) ... ok
+test_valuation_missing_position (test_paper_orders.PaperOrderTests.test_valuation_missing_position) ... ok
+test_valuation_open_position (test_paper_orders.PaperOrderTests.test_valuation_open_position) ... ok
+test_valuation_stale_after_sell (test_paper_orders.PaperOrderTests.test_valuation_stale_after_sell) ... ok
+test_verification_closed_account (test_paper_orders.PaperOrderTests.test_verification_closed_account) ... ok
+test_verification_corrupted_account (test_paper_orders.PaperOrderTests.test_verification_corrupted_account) ... ok
+test_verification_open_account (test_paper_orders.PaperOrderTests.test_verification_open_account) ... ok
+test_verification_pending_account (test_paper_orders.PaperOrderTests.test_verification_pending_account) ... ok
+test_zero_approved (test_paper_orders.PaperOrderTests.test_zero_approved) ... ok
+test_buy_price_change (test_paper_quote_identity.QuoteIdentityTests.test_buy_price_change) ... ok
+test_buy_quantity_change (test_paper_quote_identity.QuoteIdentityTests.test_buy_quantity_change) ... ok
+test_different_exchange (test_paper_quote_identity.QuoteIdentityTests.test_different_exchange) ... ok
+test_different_side (test_paper_quote_identity.QuoteIdentityTests.test_different_side) ... ok
+test_different_symbol (test_paper_quote_identity.QuoteIdentityTests.test_different_symbol) ... ok
+test_forged_key (test_paper_quote_identity.QuoteIdentityTests.test_forged_key) ... ok
+test_new_quote_time (test_paper_quote_identity.QuoteIdentityTests.test_new_quote_time) ... ok
+test_previous_day_order (test_paper_quote_identity.QuoteIdentityTests.test_previous_day_order) ... ok
+test_quote_before_order (test_paper_quote_identity.QuoteIdentityTests.test_quote_before_order) ... ok
+test_same_board (test_paper_quote_identity.QuoteIdentityTests.test_same_board) ... ok
+test_sell_price_change (test_paper_quote_identity.QuoteIdentityTests.test_sell_price_change) ... ok
+test_sell_quantity_change (test_paper_quote_identity.QuoteIdentityTests.test_sell_quantity_change) ... ok
+test_timezone_normalization (test_paper_quote_identity.QuoteIdentityTests.test_timezone_normalization) ... ok
+test_valid_identity (test_paper_quote_identity.QuoteIdentityTests.test_valid_identity) ... ok
+test_api_failure (test_paper_recovery.MonitorRetryTests.test_api_failure) ... ok
+test_backoff (test_paper_recovery.MonitorRetryTests.test_backoff) ... ok
+test_database_error_propagates (test_paper_recovery.MonitorRetryTests.test_database_error_propagates) ... ok
+test_first_delay (test_paper_recovery.MonitorRetryTests.test_first_delay) ... ok
+test_recovered (test_paper_recovery.MonitorRetryTests.test_recovered) ... ok
+test_reset (test_paper_recovery.MonitorRetryTests.test_reset) ... ok
+test_dry_run (test_paper_recovery.PaperRecoveryTests.test_dry_run) ... ok
+test_flat_account (test_paper_recovery.PaperRecoveryTests.test_flat_account) ... ok
+test_invalid_database (test_paper_recovery.PaperRecoveryTests.test_invalid_database) ... ok
+test_invalid_interval (test_paper_recovery.PaperRecoveryTests.test_invalid_interval) ... ok
+test_market_closed (test_paper_recovery.PaperRecoveryTests.test_market_closed) ... ok
+test_monitor_failure (test_paper_recovery.PaperRecoveryTests.test_monitor_failure) ... ok
+test_pending_buy_only (test_paper_recovery.PaperRecoveryTests.test_pending_buy_only) ... ok
+test_resume_position (test_paper_recovery.PaperRecoveryTests.test_resume_position) ... ok
+test_changed_capital (test_paper_risk_context.PaperRiskContextTests.test_changed_capital) ... ok
+test_daily_limit_blocks (test_paper_risk_context.PaperRiskContextTests.test_daily_limit_blocks) ... ok
+test_daily_loss_forwarded (test_paper_risk_context.PaperRiskContextTests.test_daily_loss_forwarded) ... ok
+test_false_readiness_blocks (test_paper_risk_context.PaperRiskContextTests.test_false_readiness_blocks) ... ok
+test_initial_account (test_paper_risk_context.PaperRiskContextTests.test_initial_account) ... ok
+test_non_paper_rejected (test_paper_risk_context.PaperRiskContextTests.test_non_paper_rejected) ... ok
+test_order_permission_rejected (test_paper_risk_context.PaperRiskContextTests.test_order_permission_rejected) ... ok
+test_pending_order_blocks (test_paper_risk_context.PaperRiskContextTests.test_pending_order_blocks) ... ok
+test_position_blocks (test_paper_risk_context.PaperRiskContextTests.test_position_blocks) ... ok
+test_snapshot_failure_propagates (test_paper_risk_context.PaperRiskContextTests.test_snapshot_failure_propagates) ... ok
+test_break_even (test_paper_sell_accounting.SellAccountingTests.test_break_even) ... ok
+test_fee (test_paper_sell_accounting.SellAccountingTests.test_fee) ... ok
+test_fee_exceeds_proceeds (test_paper_sell_accounting.SellAccountingTests.test_fee_exceeds_proceeds) ... ok
+test_full_loss (test_paper_sell_accounting.SellAccountingTests.test_full_loss) ... ok
+test_full_profit (test_paper_sell_accounting.SellAccountingTests.test_full_profit) ... ok
+test_integer_overflow (test_paper_sell_accounting.SellAccountingTests.test_integer_overflow) ... ok
+test_invalid_fee (test_paper_sell_accounting.SellAccountingTests.test_invalid_fee) ... ok
+test_invalid_numeric_types (test_paper_sell_accounting.SellAccountingTests.test_invalid_numeric_types) ... ok
+test_invalid_price (test_paper_sell_accounting.SellAccountingTests.test_invalid_price) ... ok
+test_oversell (test_paper_sell_accounting.SellAccountingTests.test_oversell) ... ok
+test_partial_sell (test_paper_sell_accounting.SellAccountingTests.test_partial_sell) ... ok
+test_rounding_conservation (test_paper_sell_accounting.SellAccountingTests.test_rounding_conservation) ... ok
+test_zero_position (test_paper_sell_accounting.SellAccountingTests.test_zero_position) ... ok
+test_zero_sell_quantity (test_paper_sell_accounting.SellAccountingTests.test_zero_sell_quantity) ... ok
+test_market_account_balance (test_risk_account_integration.RiskAccountIntegrationTests.test_market_account_balance) ... ok
+test_market_context_persisted (test_risk_account_integration.RiskAccountIntegrationTests.test_market_context_persisted) ... ok
+test_market_daily_limit_blocks (test_risk_account_integration.RiskAccountIntegrationTests.test_market_daily_limit_blocks) ... ok
+test_market_daily_loss_forwarded (test_risk_account_integration.RiskAccountIntegrationTests.test_market_daily_loss_forwarded) ... ok
+test_market_evaluation_failure (test_risk_account_integration.RiskAccountIntegrationTests.test_market_evaluation_failure) ... ok
+test_market_existing_position_blocks (test_risk_account_integration.RiskAccountIntegrationTests.test_market_existing_position_blocks) ... ok
+test_market_no_buy_candidates (test_risk_account_integration.RiskAccountIntegrationTests.test_market_no_buy_candidates) ... ok
+test_market_pending_order_blocks (test_risk_account_integration.RiskAccountIntegrationTests.test_market_pending_order_blocks) ... ok
+test_market_permission_violation (test_risk_account_integration.RiskAccountIntegrationTests.test_market_permission_violation) ... ok
+test_market_sequential_allocation (test_risk_account_integration.RiskAccountIntegrationTests.test_market_sequential_allocation) ... ok
+test_market_snapshot_failure (test_risk_account_integration.RiskAccountIntegrationTests.test_market_snapshot_failure) ... ok
+test_review_does_not_read_account (test_risk_account_integration.RiskAccountIntegrationTests.test_review_does_not_read_account) ... ok
+test_duplicate_market_reservation (test_risk_executor.RiskExecutorTests.test_duplicate_market_reservation) ... ok
+test_execution_failure (test_risk_executor.RiskExecutorTests.test_execution_failure) ... ok
+test_failed_pipeline (test_risk_executor.RiskExecutorTests.test_failed_pipeline) ... ok
+test_missing_ai (test_risk_executor.RiskExecutorTests.test_missing_ai) ... ok
+test_rejected (test_risk_executor.RiskExecutorTests.test_rejected) ... ok
+test_repeat_review (test_risk_executor.RiskExecutorTests.test_repeat_review) ... ok
+test_success (test_risk_executor.RiskExecutorTests.test_success) ... ok
+test_symbol_mismatch (test_risk_executor.RiskExecutorTests.test_symbol_mismatch) ... ok
+test_zero_buy (test_risk_executor.RiskExecutorTests.test_zero_buy) ... ok
+test_approved (test_risk_manager.RiskManagerTests.test_approved) ... ok
+test_daily_risk_limit (test_risk_manager.RiskManagerTests.test_daily_risk_limit) ... ok
+test_excessive_volatility (test_risk_manager.RiskManagerTests.test_excessive_volatility) ... ok
+test_exposure_limit (test_risk_manager.RiskManagerTests.test_exposure_limit) ... ok
+test_insufficient_cash (test_risk_manager.RiskManagerTests.test_insufficient_cash) ... ok
+test_invalid_atr (test_risk_manager.RiskManagerTests.test_invalid_atr) ... ok
+test_invalid_price (test_risk_manager.RiskManagerTests.test_invalid_price) ... ok
+test_invalid_trading_unit (test_risk_manager.RiskManagerTests.test_invalid_trading_unit) ... ok
+test_low_confidence (test_risk_manager.RiskManagerTests.test_low_confidence) ... ok
+test_position_limit (test_risk_manager.RiskManagerTests.test_position_limit) ... ok
+test_symbol_mismatch (test_risk_manager.RiskManagerTests.test_symbol_mismatch) ... ok
+test_wait (test_risk_manager.RiskManagerTests.test_wait) ... ok
+test_dry_run (test_scheduled_paper_trading.ScheduledPaperTradingTests.test_dry_run) ... ok
+test_duplicate_schedule (test_scheduled_paper_trading.ScheduledPaperTradingTests.test_duplicate_schedule) ... ok
+test_holiday (test_scheduled_paper_trading.ScheduledPaperTradingTests.test_holiday) ... ok
+test_invalid_interval (test_scheduled_paper_trading.ScheduledPaperTradingTests.test_invalid_interval) ... ok
+test_monitor_failure (test_scheduled_paper_trading.ScheduledPaperTradingTests.test_monitor_failure) ... ok
+test_non_paper_mode (test_scheduled_paper_trading.ScheduledPaperTradingTests.test_non_paper_mode) ... ok
+test_outside_window (test_scheduled_paper_trading.ScheduledPaperTradingTests.test_outside_window) ... ok
+test_permission_violation (test_scheduled_paper_trading.ScheduledPaperTradingTests.test_permission_violation) ... ok
+test_success (test_scheduled_paper_trading.ScheduledPaperTradingTests.test_success) ... ok
+test_unsettled_account (test_scheduled_paper_trading.ScheduledPaperTradingTests.test_unsettled_account) ... ok
+test_unsettled_at_close (test_scheduled_paper_trading.ScheduledPaperTradingTests.test_unsettled_at_close) ... ok
+test_zero_approved (test_scheduled_paper_trading.ScheduledPaperTradingTests.test_zero_approved) ... ok
+test_ai_candidate_mismatch (test_scheduled_pipeline.ScheduleTests.test_ai_candidate_mismatch) ... ok
+test_ai_failure (test_scheduled_pipeline.ScheduleTests.test_ai_failure) ... ok
+test_ai_pipeline_mismatch (test_scheduled_pipeline.ScheduleTests.test_ai_pipeline_mismatch) ... ok
+test_all_risk_items_rejected (test_scheduled_pipeline.ScheduleTests.test_all_risk_items_rejected) ... ok
+test_dry_run (test_scheduled_pipeline.ScheduleTests.test_dry_run) ... ok
+test_failure_no_retry (test_scheduled_pipeline.ScheduleTests.test_failure_no_retry) ... ok
+test_holiday (test_scheduled_pipeline.ScheduleTests.test_holiday) ... ok
+test_interrupted_run (test_scheduled_pipeline.ScheduleTests.test_interrupted_run) ... ok
+test_market_failure_skips_ai (test_scheduled_pipeline.ScheduleTests.test_market_failure_skips_ai) ... ok
+test_outside_window (test_scheduled_pipeline.ScheduleTests.test_outside_window) ... ok
+test_risk_failure_no_retry (test_scheduled_pipeline.ScheduleTests.test_risk_failure_no_retry) ... ok
+test_risk_order_permission_violation (test_scheduled_pipeline.ScheduleTests.test_risk_order_permission_violation) ... ok
+test_risk_skipped_on_ai_failure (test_scheduled_pipeline.ScheduleTests.test_risk_skipped_on_ai_failure) ... ok
+test_risk_source_mismatch (test_scheduled_pipeline.ScheduleTests.test_risk_source_mismatch) ... ok
+test_success_and_duplicate (test_scheduled_pipeline.ScheduleTests.test_success_and_duplicate) ... ok
+test_zero_candidates (test_scheduled_pipeline.ScheduleTests.test_zero_candidates) ... ok
+test_boundary (test_tick_size.TickSizeTests.test_boundary) ... ok
+test_boundary_rounding (test_tick_size.TickSizeTests.test_boundary_rounding) ... ok
+test_invalid_direction (test_tick_size.TickSizeTests.test_invalid_direction) ... ok
+test_invalid_price (test_tick_size.TickSizeTests.test_invalid_price) ... ok
+test_round_down (test_tick_size.TickSizeTests.test_round_down) ... ok
+test_round_up (test_tick_size.TickSizeTests.test_round_up) ... ok
+test_standard (test_tick_size.TickSizeTests.test_standard) ... ok
+test_topix500 (test_tick_size.TickSizeTests.test_topix500) ... ok
+test_unknown_group (test_tick_size.TickSizeTests.test_unknown_group) ... ok
+test_valid_price (test_tick_size.TickSizeTests.test_valid_price) ... ok
+
+----------------------------------------------------------------------
+Ran 422 tests in 26.374s
+
+OK
+
+EXIT_CODE: 0
+ELAPSED_SECONDS: 28.231

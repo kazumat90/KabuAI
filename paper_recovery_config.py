@@ -1,0 +1,9 @@
+class PaperRecoveryConfig:
+
+    INITIAL_RETRY_SECONDS = 5
+
+    MAX_RETRY_SECONDS = 60
+
+    MONITOR_INTERVAL_SECONDS = 5
+
+    CANCEL_BUYS_ON_RECOVERY = True
