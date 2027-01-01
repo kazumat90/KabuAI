@@ -1,4 +1,4 @@
-﻿import argparse
+import argparse
 import sqlite3
 
 from market_calendar import (
@@ -215,7 +215,7 @@ def validate_risk_result(
         )
 
 
-def run_scheduled(execute=False):
+def run_scheduled(execute=False, *, paper_callback=None):
 
     current = japan_time()
 
@@ -354,6 +354,19 @@ def run_scheduled(execute=False):
                 ai_result["buy_count"]
             )
 
+            if paper_callback is not None:
+
+                stage = "PAPER_ORDER"
+
+                update_stage(
+                    trading_date,
+                    stage,
+                    pipeline_id,
+                    ai_run_id
+                )
+
+                paper_callback(risk_result)
+
             finish_day(
                 trading_date,
                 "SUCCESS",
@@ -395,7 +408,10 @@ def run_scheduled(execute=False):
                 risk_result["total_estimated_risk"]
             )
 
-            print("[SUCCESS] No orders submitted")
+            if paper_callback is None:
+                print("[SUCCESS] No orders submitted")
+            else:
+                print("[SUCCESS] Paper order stage completed")
 
             return 0
 
