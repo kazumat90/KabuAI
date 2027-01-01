@@ -1,10 +1,18 @@
-from paper_order_manager import create_order_plans
-from paper_order_execution import activate_order
+﻿from paper_order_manager import create_order_plans
+from paper_order_execution import (
+    activate_order,
+    require_paper
+)
+from paper_sell_database import init_sell_db
 from pipeline_lock import exclusive_operation
 
 
 @exclusive_operation
 def submit_paper_orders(risk_run_id):
+
+    require_paper()
+
+    init_sell_db()
 
     plan = create_order_plans(
         risk_run_id,
