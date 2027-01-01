@@ -1,0 +1,33 @@
+{
+    "phase":  "7F-2a",
+    "status":  "PASS",
+    "started_at":  "2027-01-01T22:54:31.0474073+09:00",
+    "finished_at":  "2027-01-01T22:55:01.7236370+09:00",
+    "elapsed_seconds":  30.68,
+    "base_commit":  "327003f9fd4b2d097ed59dd8484b1984e6d93c1d",
+    "expected_tests":  392,
+    "executed_tests":  392,
+    "regression_passed":  true,
+    "source_unchanged":  true,
+    "checks":  [
+                   {
+                       "name":  "compile",
+                       "exit_code":  0,
+                       "elapsed_seconds":  1.045,
+                       "status":  "PASS"
+                   },
+                   {
+                       "name":  "regression_tests",
+                       "exit_code":  0,
+                       "elapsed_seconds":  28.053,
+                       "status":  "PASS"
+                   },
+                   {
+                       "name":  "database_check",
+                       "exit_code":  0,
+                       "elapsed_seconds":  1.025,
+                       "status":  "PASS"
+                   }
+               ],
+    "error":  null
+}

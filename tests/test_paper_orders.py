@@ -1,4 +1,4 @@
-﻿import json
+import json
 import tempfile
 import unittest
 
@@ -3918,6 +3918,68 @@ class PaperOrderTests(unittest.TestCase):
         with self.assertRaises(PaperOrderError):
 
             self.verify_current_test_database()
+
+
+
+    def test_exit_positions_open_database(self):
+
+        from paper_exit_positions import get_exit_positions
+
+        self.prepare_sell_position()
+
+        positions = get_exit_positions()
+
+        self.assertEqual(len(positions), 1)
+        self.assertEqual(positions[0]["quantity"], 300)
+        self.assertEqual(positions[0]["stop_price"], 1480)
+        self.assertEqual(positions[0]["target_price"], 1540)
+
+
+    def test_exit_positions_partial_database(self):
+
+        from paper_exit_positions import get_exit_positions
+        from paper_sell_engine import execute_synthetic_sell
+
+        self.prepare_sell_position()
+
+        order_id = self.create_market_exit(
+            "5803", 100, "EXIT_CYCLE_PARTIAL"
+        )
+
+        execute_synthetic_sell(
+            order_id,
+            "SYNTHETIC:SELL:EXIT_CYCLE_PARTIAL",
+            100,
+            1520
+        )
+
+        positions = get_exit_positions()
+
+        self.assertEqual(len(positions), 1)
+        self.assertEqual(positions[0]["quantity"], 200)
+        self.assertEqual(positions[0]["stop_price"], 1480)
+        self.assertEqual(positions[0]["target_price"], 1540)
+
+
+    def test_exit_positions_closed_database(self):
+
+        from paper_exit_positions import get_exit_positions
+        from paper_sell_engine import execute_synthetic_sell
+
+        self.prepare_sell_position()
+
+        order_id = self.create_market_exit(
+            "5803", 300, "EXIT_CYCLE_CLOSED"
+        )
+
+        execute_synthetic_sell(
+            order_id,
+            "SYNTHETIC:SELL:EXIT_CYCLE_CLOSED",
+            300,
+            1520
+        )
+
+        self.assertEqual(get_exit_positions(), [])
 
 
 if __name__ == "__main__":
