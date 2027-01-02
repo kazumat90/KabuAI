@@ -4072,6 +4072,195 @@ class PaperOrderTests(unittest.TestCase):
         self.assertEqual(count, 0)
 
 
+
+    def test_cleanup_flat_account(self):
+
+        from paper_sell_database import init_sell_db
+        from paper_session_cleanup import cleanup_session
+
+        init_sell_db()
+
+        result = cleanup_session()
+
+        self.assertEqual(result["cancelled_buy_count"], 0)
+        self.assertEqual(result["cancelled_sell_count"], 0)
+        self.assertEqual(result["summary"]["status"], "FLAT")
+
+
+    def test_cleanup_pending_buy(self):
+
+        from paper_sell_database import init_sell_db
+        from paper_session_cleanup import cleanup_session
+
+        self.prepare_execution(300)
+        init_sell_db()
+
+        result = cleanup_session()
+
+        self.assertEqual(result["cancelled_buy_count"], 1)
+        self.assertEqual(result["summary"]["status"], "FLAT")
+        self.assertEqual(get_account()["reserved_cash"], 0)
+        self.assertEqual(get_account()["cash_balance"], 500000)
+
+
+    def test_cleanup_partial_buy(self):
+
+        from paper_fill_engine import execute_synthetic_fill
+        from paper_sell_database import init_sell_db
+        from paper_session_cleanup import cleanup_session
+
+        self.prepare_execution(300)
+
+        execute_synthetic_fill(
+            1,
+            "SYNTHETIC:CLEANUP:BUY",
+            100,
+            1495
+        )
+
+        init_sell_db()
+
+        result = cleanup_session()
+
+        self.assertEqual(result["cancelled_buy_count"], 1)
+        self.assertEqual(result["summary"]["status"], "UNSETTLED")
+        self.assertEqual(get_account()["reserved_cash"], 0)
+
+        positions = result["summary"]["remaining_positions"]
+
+        self.assertEqual(positions[0]["quantity"], 100)
+
+
+    def test_cleanup_pending_sell(self):
+
+        from paper_session_cleanup import cleanup_session
+
+        self.prepare_sell_position()
+
+        self.create_market_exit(
+            "5803", 300, "CLEANUP_PENDING"
+        )
+
+        result = cleanup_session()
+
+        self.assertEqual(result["cancelled_sell_count"], 1)
+        self.assertEqual(result["summary"]["pending_sells"], 0)
+
+        positions = result["summary"]["remaining_positions"]
+
+        self.assertEqual(positions[0]["quantity"], 300)
+
+
+    def test_cleanup_partial_sell(self):
+
+        from paper_session_cleanup import cleanup_session
+        from paper_sell_engine import execute_synthetic_sell
+
+        self.prepare_sell_position()
+
+        order_id = self.create_market_exit(
+            "5803", 300, "CLEANUP_PARTIAL"
+        )
+
+        execute_synthetic_sell(
+            order_id,
+            "SYNTHETIC:SELL:CLEANUP_PARTIAL",
+            100,
+            1520
+        )
+
+        result = cleanup_session()
+
+        self.assertEqual(result["cancelled_sell_count"], 1)
+
+        positions = result["summary"]["remaining_positions"]
+
+        self.assertEqual(positions[0]["quantity"], 200)
+        self.assertEqual(get_account()["realized_pnl"], 2500)
+
+
+    def test_cleanup_idempotent(self):
+
+        from paper_sell_database import init_sell_db
+        from paper_session_cleanup import cleanup_session
+
+        self.prepare_execution(300)
+        init_sell_db()
+
+        cleanup_session()
+
+        before = get_account()
+
+        result = cleanup_session()
+
+        self.assertEqual(result["cancelled_buy_count"], 0)
+        self.assertEqual(result["cancelled_sell_count"], 0)
+        self.assertEqual(get_account(), before)
+
+
+    def test_carryover_recreates_remaining_sell(self):
+
+        from unittest.mock import patch
+        from paper_carryover import prepare_recovery_exits
+        from paper_sell_engine import execute_synthetic_sell
+
+        self.prepare_sell_position()
+
+        order_id = self.create_market_exit(
+            "5803", 300, "CARRYOVER"
+        )
+
+        execute_synthetic_sell(
+            order_id,
+            "SYNTHETIC:SELL:CARRYOVER",
+            100,
+            1520
+        )
+
+        with patch(
+            "paper_carryover.is_market_open",
+            return_value=True
+        ):
+
+            result = prepare_recovery_exits()
+
+        self.assertEqual(result["sell_order_count"], 1)
+
+        order = result["sell_orders"][0]
+
+        self.assertEqual(order["quantity"], 200)
+        self.assertEqual(order["reserved_quantity"], 200)
+        self.assertEqual(order["status"], "PENDING")
+
+        self.assertNotEqual(
+            order["sell_order_id"],
+            order_id
+        )
+
+        self.verify_current_test_database()
+
+
+    def test_carryover_market_closed(self):
+
+        from unittest.mock import patch
+        from paper_carryover import prepare_recovery_exits
+
+        self.prepare_sell_position()
+
+        before = get_account()
+
+        with patch(
+            "paper_carryover.is_market_open",
+            return_value=False
+        ):
+
+            with self.assertRaises(RuntimeError):
+
+                prepare_recovery_exits()
+
+        self.assertEqual(get_account(), before)
+
+
 if __name__ == "__main__":
 
     unittest.main()

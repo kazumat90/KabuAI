@@ -1,3 +1,4 @@
+from paper_session_cleanup import cleanup_session
 from paper_retry import MonitorRetry
 import argparse
 from paper_session_summary import get_session_summary
@@ -66,7 +67,17 @@ def run(interval=5, once=False):
             not is_trading_day(current)
             or minutes >= 930
         ):
-            print(json.dumps(get_session_summary(), ensure_ascii=False), flush=True)
+            result = cleanup_session()
+
+            print(
+                json.dumps(
+                    result,
+                    ensure_ascii=False,
+                    allow_nan=False
+                ),
+                flush=True
+            )
+
             break
 
         result = retry.execute(monitor_trading_once)
